@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wiegeschein-Scanner & Erfassung (Logistik Darmstadt)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .table-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+            padding: 0.35rem 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.15s ease;
+        }
+        .table-input:hover {
+            border-color: #cbd5e1;
+            background-color: #ffffff;
+        }
+        .table-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .num-input {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .drop-active {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Kopfzeile -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    DA
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Wiegeschein-Scanner & Erfassung</h1>
+                    <p class="text-xs text-slate-500">Logistik Darmstadt • Destination fest: Darmstadt • Partner-Abgleich & Archiv</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openApiKeyModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    API-Key <span id="apiKeyBadge" class="ml-1 inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+                <button onclick="loadDemoData()" class="px-3 py-2 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+                    Beispiel-Daten (2 Scans / 6 Scheine)
+                </button>
+                <button onclick="toggleSplitView()" id="splitToggleBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    Splitscreen Scan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast-Nachricht -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Hauptbereich -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex rounded-xl bg-slate-200/70 p-1">
+                <button id="tabCurrent" onclick="switchTab('current')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+                    Aktuelle Erfassung (<span id="currentCountBadge">0</span>)
+                </button>
+                <button id="tabArchive" onclick="switchTab('archive')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    Dauerhaftes Archiv (<span id="archiveCountBadge">0</span>)
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyForExcel()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                    Für Excel kopieren (Strg+V)
+                </button>
+                <button onclick="exportCSV()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    CSV Export
+                </button>
+                <button onclick="exportXLSX()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    XLSX Export
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI-Leiste -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Wiegescheine</div>
+                <div id="kpiCount" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Netto ohne Müll (kg)</div>
+                <div id="kpiNettoOhne" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Müll (kg)</div>
+                <div id="kpiMuell" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Netto mit Müll (kg)</div>
+                <div id="kpiNettoMit" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+            </div>
+        </section>
+
+        <!-- ANSICHT 1: AKTUELLE ERFASSUNG -->
+        <section id="viewCurrent" class="space-y-5">
+            <!-- Upload-Bereich -->
+            <div id="dropZone" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center transition cursor-pointer hover:border-blue-400">
+                <input type="file" id="pdfInput" accept="application/pdf" multiple class="hidden">
+                <div class="max-w-xl mx-auto space-y-2">
+                    <div class="text-sm font-semibold text-slate-800">
+                        Gescannte Wiegeschein-PDFs hierher ziehen oder klicken
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Mehrseiten-PDFs werden automatisch seitenweise gerendert und mit Partner-Abgleich ausgelesen.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Status & Fortschritt -->
+            <div id="statusBox" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="statusText" class="text-sm text-slate-700">Bereit für PDF-Upload oder Beispiel-Daten.</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="progressLabel" class="text-xs font-medium text-slate-500">0 / 0 Seiten</span>
+                    <div class="w-36 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Splitscreen-Container -->
+            <div id="workspaceGrid" class="grid grid-cols-1 gap-5">
+                <!-- Tabelle -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+                        <div class="flex items-center gap-2">
+                            <button onclick="addEmptyRow()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+                                + Zeile hinzufügen
+                            </button>
+                            <button onclick="moveCurrentToArchive()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+                                In Archiv übernehmen & leeren
+                            </button>
+                        </div>
+                        <button onclick="clearCurrentRecords()" class="px-3 py-1.5 text-xs font-medium rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                            Tabelle leeren
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[920px]">
+                            <thead>
+                                <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-2.5 px-3 w-10">#</th>
+                                    <th class="py-2.5 px-3">Anlieferer</th>
+                                    <th class="py-2.5 px-3 w-32">Datum</th>
+                                    <th class="py-2.5 px-3 w-32">Destination</th>
+                                    <th class="py-2.5 px-3 w-36">Brückennummer</th>
+                                    <th class="py-2.5 px-3 w-36 text-right">Netto ohne Müll in kg</th>
+                                    <th class="py-2.5 px-3 w-28 text-right">Müll in kg</th>
+                                    <th class="py-2.5 px-3 w-36 text-right">Netto mit Müll in kg</th>
+                                    <th class="py-2.5 px-3 w-28 text-center">Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            <tfoot>
+                                <tr class="bg-slate-50 font-semibold text-slate-900 border-t-2 border-slate-200 text-sm">
+                                    <td colspan="5" class="py-3 px-3 text-right">Summe:</td>
+                                    <td id="sumNettoOhne" class="py-3 px-3 text-right tabular-nums">0</td>
+                                    <td id="sumMuell" class="py-3 px-3 text-right tabular-nums text-amber-700">0</td>
+                                    <td id="sumNettoMit" class="py-3 px-3 text-right tabular-nums text-blue-700">0</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Scan-Vorschau (Splitscreen) -->
+                <div id="previewPanel" class="hidden bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-800">Beleg-Vorschau</h2>
+                            <p id="previewSourceLabel" class="text-xs text-slate-500">Kein Scan ausgewählt</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="zoomPreview(-0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">-</button>
+                            <span id="zoomLabel" class="text-xs font-medium px-1.5 text-slate-600">100%</span>
+                            <button onclick="zoomPreview(0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">+</button>
+                            <button onclick="toggleSplitView(false)" class="ml-2 px-2.5 py-1 text-xs rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Schließen</button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-slate-100 overflow-auto max-h-[620px] flex items-start justify-center">
+                        <img id="previewImage" src="" alt="Wiegeschein Scan" class="max-w-full rounded-lg shadow transition-transform origin-top hidden">
+                        <div id="previewEmpty" class="text-sm text-slate-500 py-16">
+                            Klicke bei einem Wiegeschein auf das Auge-Symbol, um den Scan anzuzeigen.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANSICHT 2: DAUERHAFTES ARCHIV -->
+        <section id="viewArchive" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="archiveSearch" oninput="renderArchive()" placeholder="Suche nach Partner, Datum, Brückennummer..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-72 focus:outline-none focus:border-blue-500">
+                    <select id="archiveMonthFilter" onchange="renderArchive()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
+                        <option value="">Alle Monate</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="downloadArchiveBackup()" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                        JSON-Backup laden
+                    </button>
+                    <label class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                        JSON wiederherstellen
+                        <input type="file" accept="application/json" onchange="restoreArchiveBackup(event)" class="hidden">
+                    </label>
+                    <button onclick="clearArchive()" class="px-3 py-2 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                        Archiv leeren
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[920px]">
+                        <thead>
+                            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-2.5 px-3 w-10">#</th>
+                                <th class="py-2.5 px-3">Anlieferer</th>
+                                <th class="py-2.5 px-3 w-32">Datum</th>
+                                <th class="py-2.5 px-3 w-32">Destination</th>
+                                <th class="py-2.5 px-3 w-36">Brückennummer</th>
+                                <th class="py-2.5 px-3 w-36 text-right">Netto ohne Müll in kg</th>
+                                <th class="py-2.5 px-3 w-28 text-right">Müll in kg</th>
+                                <th class="py-2.5 px-3 w-36 text-right">Netto mit Müll in kg</th>
+                                <th class="py-2.5 px-3 w-24 text-center">Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="archiveBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Autovervollständigung für Partner-Stammdaten -->
+    <datalist id="suppliersDatalist"></datalist>
+
+    <!-- API-Key Modal -->
+    <div id="apiKeyModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Gemini API-Key für PDF-OCR</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Für das automatische Auslesen neuer PDF-Scans wird ein Gemini API-Key lokal im Browser gespeichert. Beispiel-Daten und Archiv funktionieren auch ohne Key.
+            </p>
+            <input type="password" id="apiKeyInput" placeholder="AIza..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abbrechen</button>
+                <button onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PDF.js Worker konfigurieren
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
+        const STORAGE_ARCHIVE_KEY = "wiegeschein_archive_da_v1";
+        const STORAGE_API_KEY = "wiegeschein_gemini_api_key_v1";
+
+        // Exakte Partner-Stammdaten
+        const KNOWN_SUPPLIERS = [
+            "Alert - Augsburg",
+            "Alert - Ravensburg",
+            "Alert - Hofstetten",
+            "Alkordia - DA",
+            "Asenov - DA",
+            "Asenov - Burgthann",
+            "Baker - Sulzbach",
+            "Baltic - Sulzbach",
+            "Felsch - Cottbus",
+            "Felsch - Lübben",
+            "Felsch - Nauen",
+            "Felsch - Senftenberg",
+            "Götz - Premich",
+            "Knepper - Schkeuditz",
+            "Lenich - Zwickau",
+            "Mirwald-Wenzenbach",
+            "Moges - Tutzingen",
+            "Öztemir - Windsbach",
+            "Öztemir-Dinkelsbühl",
+            "Öztemir - Darmstadt",
+            "RBM - Eggebeck",
+            "Seimebua - Burgthann",
+            "Seimebua - Dinkelsbühl",
+            "Seimebua - Großmehring",
+            "Seimebua - Leutershausen",
+            "Seimebua - Windsbach",
+            "Seimebua - Pfaffenhofen",
+            "Spasic - Bornum",
+            "Spasic - Northeim",
+            "Steinbrück - Erfurt",
+            "Strunz - Ennigerloh",
+            "Taiaa - DA",
+            "Wagner - Manching/Taufkirchen",
+            "Zaagougui - Schweinfurt",
+            "Wagner-Manching",
+            "Wagner-Taufkirchen",
+            "Remondis-Eilenburg",
+            "Radu - Windsbach",
+            "Radu - Dinkelsbühl",
+            "Neumann - Burgthann",
+            "Remondis-Quersa",
+            "Lenich - Jahnsdorf",
+            "Rutter-Großbeeren",
+            "Abou Amcha - Großbeeren",
+            "TX-Darmstadt",
+            "Schwaiger - Kochel am See",
+            "Anlieferungen-Darmstadt",
+            "Arche-Fürth",
+            "Arche-Veitsbronn",
+            "Arche-Heilsbronn",
+            "Arche-Nürnberg",
+            "BRK - Ansbach",
+            "BRK-Nürnberg",
+            "BRK-Schweinfurt",
+            "C & A - Apolda",
+            "C & A - Aschaffenburg",
+            "C & A - Darmstadt",
+            "C & A - Höchstadt a. d. Aisch",
+            "C & A - Mienenbüttel",
+            "C & A - Mönchengladbach",
+            "C & A - Peine",
+            "C & A - Villenoy",
+            "Dewald-Rottenbuch",
+            "Diakonie-Apolda",
+            "Diakonie-Weimar Bad Lobenstein",
+            "DRK-Bad Saulgau",
+            "DRK-Bodenseekreis",
+            "DRK-Calau",
+            "DRK-Chemnitz",
+            "DRK-Hameln",
+            "DRK-Meißen",
+            "DRK-Nürnberg",
+            "DRK-Muldenthal",
+            "DRK-Münzenberg",
+            "DRK-Niederlausitz",
+            "DRK-Schwerin",
+            "DRK-Sigmaringen",
+            "DRK-Sonneberg",
+            "DRK-Uckermark",
+            "EAD - Darmstadt",
+            "Goslarsche Höfe - Goslar",
+            "Kleinanlieferer-Apolda",
+            "Kommunalbetrieb-Jena",
+            "Werkstätten - Osnabrück",
+            "Packmee-Apolda",
+            "Sammlungen-Apolda",
+            "SAS-Schwerin",
+            "Stadt-Chemnitz",
+            "Stadt-Lübeck",
+            "Textilverwertung Wagner - Uffenheim",
+            "TXÖ-Lieboch",
+            "TXÖ-Wams",
+            "Kommunalbetrieb-Krefeld",
+            "Baumann - Dachau",
+            "Caritas Erfurt-Leinefelde",
+            "TX - Österreich",
+            "Interzero - Bitterfeld",
+            "AC-Aurich",
+            "Spasic - Burgthann",
+            "GAB-Kummerfeld",
+            "Sochorew-Senftenberg",
+            "Alert-Ulm",
+            "Devantier-Schwarzenberg",
+            "Achert-Aken"
+        ];
+
+        let records = [];
+        let archive = loadArchiveFromStorage();
+        let activeTab = "current";
+        let splitViewOpen = false;
+        let previewZoom = 1;
+
+        function populateSuppliersDatalist() {
+            const dl = document.getElementById("suppliersDatalist");
+            dl.innerHTML = KNOWN_SUPPLIERS.map(s => `<option value="${escapeHtml(s)}"></option>`).join("");
+        }
+
+        function normalizeSupplierName(rawName) {
+            const trimmed = String(rawName || "").trim();
+            if (!trimmed) return "Unbekannt";
+
+            const exact = KNOWN_SUPPLIERS.find(s => s.toLowerCase() === trimmed.toLowerCase());
+            if (exact) return exact;
+
+            if (/augsbur[gy]/i.test(trimmed)) return "Alert - Augsburg";
+            if (/asenov/i.test(trimmed)) return "Asenov - DA";
+            if (/alkordia/i.test(trimmed)) return "Alkordia - DA";
+            if (/^ead$/i.test(trimmed)) return "EAD - Darmstadt";
+            if (/anlieferungen.*darmstadt/i.test(trimmed)) return "Anlieferungen-Darmstadt";
+            if (/tx.*darmstadt/i.test(trimmed)) return "TX-Darmstadt";
+            if (/txö.*lieboch/i.test(trimmed)) return "TXÖ-Lieboch";
+            if (/txö.*wams/i.test(trimmed)) return "TXÖ-Wams";
+            if (/tx.*[öo]sterreich|^tx[öo]$/i.test(trimmed)) return "TX - Österreich";
+            if (/textilverwertung.*wagner/i.test(trimmed)) return "Textilverwertung Wagner - Uffenheim";
+            if (/diakonie.*weimar/i.test(trimmed)) return "Diakonie-Weimar Bad Lobenstein";
+            if (/kommunalbetrieb.*jena/i.test(trimmed)) return "Kommunalbetrieb-Jena";
+            if (/kommunalbetrieb.*krefeld/i.test(trimmed)) return "Kommunalbetrieb-Krefeld";
+
+            const lower = trimmed.toLowerCase();
+            const partial = KNOWN_SUPPLIERS.find(s => lower.includes(s.toLowerCase()) || s.toLowerCase().includes(lower));
+            return partial || trimmed;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function toNumber(val) {
+            const n = parseFloat(String(val ?? "0").replace(",", ".").replace(/[^\d.-]/g, ""));
+            return Number.isFinite(n) ? Math.round(n) : 0;
+        }
+
+        function formatKg(num) {
+            return toNumber(num).toLocaleString("de-DE");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                info: "bg-slate-900 text-white"
+            };
+            const el = document.createElement("div");
+            el.className = `px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function updateStatus(text, type = "info", percent = 0, label = "0 / 0 Seiten") {
+            const box = document.getElementById("statusBox");
+            const textEl = document.getElementById("statusText");
+            const bar = document.getElementById("progressBar");
+            const lbl = document.getElementById("progressLabel");
+
+            textEl.textContent = text;
+            bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+            lbl.textContent = label;
+
+            box.classList.remove("border-emerald-300", "border-rose-300", "border-slate-200");
+            if (type === "success") box.classList.add("border-emerald-300");
+            else if (type === "error") box.classList.add("border-rose-300");
+            else box.classList.add("border-slate-200");
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const isCurrent = tab === "current";
+            document.getElementById("viewCurrent").classList.toggle("hidden", !isCurrent);
+            document.getElementById("viewArchive").classList.toggle("hidden", isCurrent);
+
+            const tabCurrent = document.getElementById("tabCurrent");
+            const tabArchive = document.getElementById("tabArchive");
+
+            if (isCurrent) {
+                tabCurrent.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
+                tabArchive.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+            } else {
+                tabArchive.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
+                tabCurrent.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+                populateArchiveMonthFilter();
+                renderArchive();
+            }
+            updateKPIs();
+        }
+
+        function updateKPIs() {
+            const source = activeTab === "current" ? records : getFilteredArchive();
+            const nettoOhne = source.reduce((acc, r) => acc + toNumber(r.nettoOhneMuell), 0);
+            const muell = source.reduce((acc, r) => acc + toNumber(r.muell), 0);
+            const nettoMit = source.reduce((acc, r) => acc + toNumber(r.nettoMitMuell), 0);
+
+            document.getElementById("currentCountBadge").textContent = records.length;
+            document.getElementById("archiveCountBadge").textContent = archive.length;
+            document.getElementById("kpiCount").textContent = source.length;
+            document.getElementById("kpiNettoOhne").textContent = formatKg(nettoOhne);
+            document.getElementById("kpiMuell").textContent = formatKg(muell);
+            document.getElementById("kpiNettoMit").textContent = formatKg(nettoMit);
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("recordsBody");
+            if (!records.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-10 text-center text-sm text-slate-400">
+                            Noch keine Wiegescheine geladen. Lade ein PDF hoch oder klicke oben auf „Beispiel-Daten“.
+                        </td>
+                    </tr>`;
+            } else {
+                tbody.innerHTML = records.map((r, idx) => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-2 px-3 text-xs text-slate-400 font-medium">${idx + 1}</td>
+                        <td class="py-2 px-2">
+                            <input list="suppliersDatalist" value="${escapeHtml(r.anlieferer)}" onchange="updateRecordField('${r.id}', 'anlieferer', this.value)" class="table-input font-medium text-slate-900">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input value="${escapeHtml(r.datum)}" onchange="updateRecordField('${r.id}', 'datum', this.value)" class="table-input">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input value="${escapeHtml(r.destination || 'Darmstadt')}" onchange="updateRecordField('${r.id}', 'destination', this.value)" class="table-input text-slate-600">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input value="${escapeHtml(r.brueckennummer)}" onchange="updateRecordField('${r.id}', 'brueckennummer', this.value)" class="table-input">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" value="${toNumber(r.nettoOhneMuell)}" onchange="updateWeight('${r.id}', 'nettoOhneMuell', this.value)" class="table-input num-input">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" value="${toNumber(r.muell)}" onchange="updateWeight('${r.id}', 'muell', this.value)" class="table-input num-input text-amber-700">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" value="${toNumber(r.nettoMitMuell)}" onchange="updateWeight('${r.id}', 'nettoMitMuell', this.value)" class="table-input num-input font-semibold text-blue-700">
+                        </td>
+                        <td class="py-2 px-3 text-center whitespace-nowrap">
+                            <button onclick="openPreview('${r.id}')" title="Scan anzeigen" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">👁</button>
+                            <button onclick="archiveSingleRecord('${r.id}')" title="In Archiv verschieben" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition">📥</button>
+                            <button onclick="deleteRecord('${r.id}')" title="Löschen" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">🗑</button>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+
+            const sumNettoOhne = records.reduce((a, r) => a + toNumber(r.nettoOhneMuell), 0);
+            const sumMuell = records.reduce((a, r) => a + toNumber(r.muell), 0);
+            const sumNettoMit = records.reduce((a, r) => a + toNumber(r.nettoMitMuell), 0);
+
+            document.getElementById("sumNettoOhne").textContent = formatKg(sumNettoOhne);
+            document.getElementById("sumMuell").textContent = formatKg(sumMuell);
+            document.getElementById("sumNettoMit").textContent = formatKg(sumNettoMit);
+            updateKPIs();
+        }
+
+        function updateRecordField(id, field, value) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            rec[field] = field === "anlieferer" ? normalizeSupplierName(value) : value.trim();
+            renderTable();
+        }
+
+        function updateWeight(id, field, rawVal) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            const val = toNumber(rawVal);
+            if (field === "nettoOhneMuell") {
+                rec.nettoOhneMuell = val;
+                rec.nettoMitMuell = val + toNumber(rec.muell);
+            } else if (field === "muell") {
+                rec.muell = val;
+                rec.nettoMitMuell = toNumber(rec.nettoOhneMuell) + val;
+            } else if (field === "nettoMitMuell") {
+                rec.nettoMitMuell = val;
+                rec.nettoOhneMuell = Math.max(0, val - toNumber(rec.muell));
+            }
+            renderTable();
+        }
+
+        function addEmptyRow() {
+            records.push({
+                id: crypto.randomUUID(),
+                anlieferer: "Anlieferungen-Darmstadt",
+                datum: new Date().toLocaleDateString("de-DE"),
+                destination: "Darmstadt",
+                brueckennummer: "",
+                nettoOhneMuell: 0,
+                muell: 0,
+                nettoMitMuell: 0,
+                info: "Manuell hinzugefügt",
+                imageDataUrl: null,
+                sourceLabel: "Manueller Eintrag"
+            });
+            renderTable();
+        }
+
+        function deleteRecord(id) {
+            records = records.filter(r => r.id !== id);
+            renderTable();
+        }
+
+        function clearCurrentRecords() {
+            records = [];
+            renderTable();
+            showToast("Aktuelle Tabelle geleert.", "info");
+        }
+
+        // Archiv-Funktionen
+        function loadArchiveFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ARCHIVE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.map(r => ({
+                    ...r,
+                    anlieferer: normalizeSupplierName(r.anlieferer),
+                    destination: r.destination || "Darmstadt"
+                })) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveArchiveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_ARCHIVE_KEY, JSON.stringify(archive));
+            } catch (e) {
+                showToast("Speicherlimit im Browser erreicht. Bitte JSON-Backup nutzen.", "error");
+            }
+        }
+
+        function archiveSingleRecord(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            const { imageDataUrl, ...cleanRec } = rec;
+            archive.unshift({ ...cleanRec, archivedAt: new Date().toISOString() });
+            records = records.filter(r => r.id !== id);
+            saveArchiveToStorage();
+            renderTable();
+            renderArchive();
+            showToast("Eintrag ins Archiv verschoben.", "success");
+        }
+
+        function moveCurrentToArchive() {
+            if (!records.length) {
+                showToast("Keine Einträge zum Archivieren vorhanden.", "error");
+                return;
+            }
+            const now = new Date().toISOString();
+            const moved = records.map(({ imageDataUrl, ...cleanRec }) => ({
+                ...cleanRec,
+                archivedAt: now
+            }));
+            archive = [...moved, ...archive];
+            records = [];
+            saveArchiveToStorage();
+            renderTable();
+            renderArchive();
+            showToast(`${moved.length} Wiegescheine ins Archiv übernommen.`, "success");
+        }
+
+        function populateArchiveMonthFilter() {
+            const select = document.getElementById("archiveMonthFilter");
+            const currentVal = select.value;
+            const months = new Set();
+            archive.forEach(r => {
+                const parts = String(r.datum || "").split(".");
+                if (parts.length === 3) {
+                    months.add(`${parts[1]}.${parts[2]}`);
+                }
+            });
+            const sorted = Array.from(months).sort().reverse();
+            select.innerHTML = `<option value="">Alle Monate</option>` + sorted.map(m => `<option value="${m}">${m}</option>`).join("");
+            select.value = sorted.includes(currentVal) ? currentVal : "";
+        }
+
+        function getFilteredArchive() {
+            const q = (document.getElementById("archiveSearch")?.value || "").trim().toLowerCase();
+            const month = document.getElementById("archiveMonthFilter")?.value || "";
+            return archive.filter(r => {
+                const matchesMonth = !month || String(r.datum || "").includes(`.${month}`);
+                const matchesQuery = !q || [r.anlieferer, r.datum, r.destination, r.brueckennummer]
+                    .some(v => String(v || "").toLowerCase().includes(q));
+                return matchesMonth && matchesQuery;
+            });
+        }
+
+        function renderArchive() {
+            const tbody = document.getElementById("archiveBody");
+            const filtered = getFilteredArchive();
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-sm text-slate-400">Keine Archiv-Einträge gefunden.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map((r, idx) => `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-2.5 px-3 text-xs text-slate-400">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(r.anlieferer)}</td>
+                        <td class="py-2.5 px-3">${escapeHtml(r.datum)}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(r.destination || "Darmstadt")}</td>
+                        <td class="py-2.5 px-3">${escapeHtml(r.brueckennummer)}</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums">${formatKg(r.nettoOhneMuell)}</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums text-amber-700">${formatKg(r.muell)}</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-blue-700">${formatKg(r.nettoMitMuell)}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            <button onclick="deleteArchiveItem('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">🗑</button>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+            updateKPIs();
+        }
+
+        function deleteArchiveItem(id) {
+            archive = archive.filter(r => r.id !== id);
+            saveArchiveToStorage();
+            renderArchive();
+        }
+
+        function clearArchive() {
+            archive = [];
+            saveArchiveToStorage();
+            renderArchive();
+            showToast("Archiv geleert.", "info");
+        }
+
+        function downloadArchiveBackup() {
+            const blob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `wiegescheine_archiv_da_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function restoreArchiveBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!Array.isArray(data)) throw new Error("Ungültiges Format");
+                    archive = data.map(r => ({
+                        ...r,
+                        id: r.id || crypto.randomUUID(),
+                        anlieferer: normalizeSupplierName(r.anlieferer),
+                        destination: r.destination || "Darmstadt"
+                    }));
+                    saveArchiveToStorage();
+                    populateArchiveMonthFilter();
+                    renderArchive();
+                    showToast("Archiv aus JSON wiederhergestellt.", "success");
+                } catch (e) {
+                    showToast("JSON-Datei konnte nicht geladen werden.", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        // Export-Funktionen (6 Spalten: Anlieferer, Datum, Destination, Brückennummer, Netto ohne Müll in kg, Müll in kg, Netto mit Müll in kg)
+        function getExportRows() {
+            const src = activeTab === "current" ? records : getFilteredArchive();
+            const headers = [
+                "Anlieferer",
+                "Datum",
+                "Destination",
+                "Brückennummer",
+                "Netto ohne Müll in kg",
+                "Müll in kg",
+                "Netto mit Müll in kg"
+            ];
+            const rows = src.map(r => [
+                normalizeSupplierName(r.anlieferer),
+                r.datum || "",
+                r.destination || "Darmstadt",
+                r.brueckennummer || "",
+                toNumber(r.nettoOhneMuell),
+                toNumber(r.muell),
+                toNumber(r.nettoMitMuell)
+            ]);
+            return { headers, rows };
+        }
+
+        function copyForExcel() {
+            const { headers, rows } = getExportRows();
+            if (!rows.length) {
+                showToast("Keine Daten zum Kopieren vorhanden.", "error");
+                return;
+            }
+            const tsv = [headers.join("\t"), ...rows.map(r => r.join("\t"))].join("\n");
+            const ta = document.createElement("textarea");
+            ta.value = tsv;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(`${rows.length} Zeilen für Excel kopiert (Strg+V).`, "success");
+        }
+
+        function exportCSV() {
+            const { headers, rows } = getExportRows();
+            const csv = [headers, ...rows]
+                .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";"))
+                .join("\n");
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `wiegescheine_darmstadt_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportXLSX() {
+            if (!window.XLSX) {
+                showToast("XLSX-Bibliothek nicht geladen.", "error");
+                return;
+            }
+            const { headers, rows } = getExportRows();
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Wiegescheine");
+            XLSX.writeFile(wb, `wiegescheine_darmstadt_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }
+
+        // Splitscreen & Vorschau
+        function toggleSplitView(forceState) {
+            splitViewOpen = typeof forceState === "boolean" ? forceState : !splitViewOpen;
+            const grid = document.getElementById("workspaceGrid");
+            const panel = document.getElementById("previewPanel");
+            if (splitViewOpen) {
+                grid.className = "grid grid-cols-1 lg:grid-cols-12 gap-5";
+                grid.firstElementChild.className = "lg:col-span-7 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm";
+                panel.className = "lg:col-span-5 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm";
+            } else {
+                grid.className = "grid grid-cols-1 gap-5";
+                grid.firstElementChild.className = "bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm";
+                panel.className = "hidden bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm";
+            }
+        }
+
+        function openPreview(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            toggleSplitView(true);
+            previewZoom = 1;
+            const img = document.getElementById("previewImage");
+            const empty = document.getElementById("previewEmpty");
+            const label = document.getElementById("previewSourceLabel");
+            document.getElementById("zoomLabel").textContent = "100%";
+            label.textContent = rec.sourceLabel || rec.info || "Wiegeschein";
+
+            if (rec.imageDataUrl) {
+                img.src = rec.imageDataUrl;
+                img.style.transform = "scale(1)";
+                img.classList.remove("hidden");
+                empty.classList.add("hidden");
+            } else {
+                img.classList.add("hidden");
+                empty.textContent = `Kein Bild-Scan gespeichert (${rec.info || "Beispiel-Datensatz"}).`;
+                empty.classList.remove("hidden");
+            }
+        }
+
+        function zoomPreview(delta) {
+            previewZoom = Math.max(0.5, Math.min(2.5, previewZoom + delta));
+            const img = document.getElementById("previewImage");
+            img.style.transform = `scale(${previewZoom})`;
+            document.getElementById("zoomLabel").textContent = `${Math.round(previewZoom * 100)}%`;
+        }
+
+        // API-Key Modal
+        function openApiKeyModal() {
+            document.getElementById("apiKeyInput").value = localStorage.getItem(STORAGE_API_KEY) || "";
+            const m = document.getElementById("apiKeyModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeApiKeyModal() {
+            const m = document.getElementById("apiKeyModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById("apiKeyInput").value.trim();
+            localStorage.setItem(STORAGE_API_KEY, val);
+            updateApiKeyBadge();
+            closeApiKeyModal();
+            showToast("API-Key gespeichert.", "success");
+        }
+
+        function updateApiKeyBadge() {
+            const badge = document.getElementById("apiKeyBadge");
+            const hasKey = Boolean(localStorage.getItem(STORAGE_API_KEY));
+            badge.className = `ml-1 inline-block w-2 h-2 rounded-full ${hasKey ? "bg-emerald-500" : "bg-amber-400"}`;
+        }
+
+        // PDF-Upload & Gemini OCR
+        const dropZone = document.getElementById("dropZone");
+        const pdfInput = document.getElementById("pdfInput");
+        dropZone.addEventListener("click", () => pdfInput.click());
+        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drop-active"); });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drop-active"));
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("drop-active");
+            if (e.dataTransfer.files?.length) handleFiles(e.dataTransfer.files);
+        });
+        pdfInput.addEventListener("change", (e) => {
+            if (e.target.files?.length) handleFiles(e.target.files);
+            e.target.value = "";
+        });
+
+        async function handleFiles(fileList) {
+            const apiKey = localStorage.getItem(STORAGE_API_KEY);
+            if (!apiKey) {
+                updateStatus("Kein Gemini API-Key hinterlegt. Bitte oben unter 'API-Key' eintragen oder Beispiel-Daten nutzen.", "error", 0, "0 / 0 Seiten");
+                openApiKeyModal();
+                return;
+            }
+
+            const files = Array.from(fileList).filter(f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
+            if (!files.length) return;
+
+            let totalPages = 0;
+            const renderedPages = [];
+
+            try {
+                for (const file of files) {
+                    const buf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                    totalPages += pdf.numPages;
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const page = await pdf.getPage(p);
+                        const viewport = page.getViewport({ scale: 1.6 });
+                        const canvas = document.createElement("canvas");
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        const ctx = canvas.getContext("2d");
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+                        renderedPages.push({
+                            fileName: file.name,
+                            pageNum: p,
+                            numPages: pdf.numPages,
+                            dataUrl: canvas.toDataURL("image/jpeg", 0.85)
+                        });
+                    }
+                }
+
+                for (let i = 0; i < renderedPages.length; i++) {
+                    const item = renderedPages[i];
+                    updateStatus(
+                        `Analysiere ${item.fileName} (Seite ${item.pageNum}/${item.numPages})...`,
+                        "info",
+                        ((i + 0.5) / totalPages) * 100,
+                        `${i + 1} / ${totalPages} Seiten`
+                    );
+
+                    const extracted = await extractReceiptWithGemini(apiKey, item.dataUrl);
+                    const supplierName = normalizeSupplierName(extracted.anlieferer);
+                    const muell = toNumber(extracted.muell);
+                    const nettoMit = toNumber(extracted.nettoMitMuell || extracted.netto);
+                    const nettoOhne = extracted.nettoOhneMuell !== undefined
+                        ? toNumber(extracted.nettoOhneMuell)
+                        : Math.max(0, nettoMit - muell);
+
+                    records.push({
+                        id: crypto.randomUUID(),
+                        anlieferer: supplierName,
+                        datum: extracted.datum || "",
+                        destination: "Darmstadt",
+                        brueckennummer: extracted.brueckennummer || "",
+                        nettoOhneMuell: nettoOhne,
+                        muell: muell,
+                        nettoMitMuell: nettoMit || (nettoOhne + muell),
+                        info: extracted.info || `${item.fileName} (S. ${item.pageNum})`,
+                        imageDataUrl: item.dataUrl,
+                        sourceLabel: `${item.fileName} – Seite ${item.pageNum}`
+                    });
+                    renderTable();
+                }
+
+                updateStatus(`${renderedPages.length} Wiegeschein-Seite(n) erfolgreich ausgelesen.`, "success", 100, `${totalPages} / ${totalPages} Seiten`);
+                showToast(`${renderedPages.length} Wiegescheine erfasst.`, "success");
+            } catch (err) {
+                console.error(err);
+                updateStatus(`Fehler beim Auslesen: ${err.message || err}`, "error", 0, "Fehler");
+                showToast("Fehler bei der PDF-Analyse.", "error");
+            }
+        }
+
+        async function extractReceiptWithGemini(apiKey, dataUrl) {
+            const base64Data = dataUrl.split(",")[1];
+            const prompt = `Lies diesen deutschen Wiegeschein aus und gib NUR ein gültiges JSON-Objekt zurück:
+{
+  "anlieferer": "Name des Partners (bevorzugt aus dieser Liste: ${KNOWN_SUPPLIERS.join(", ")})",
+  "datum": "TT.MM.JJJJ",
+  "brueckennummer": "Kennzeichen/Brückennummer",
+  "nettoMitMuell": 0,
+  "muell": 0,
+  "nettoOhneMuell": 0,
+  "info": "Kurzinfo"
+}`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: { responseMimeType: "application/json" }
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error(`Gemini API HTTP ${res.status}`);
+            }
+            const json = await res.json();
+            const text = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            return JSON.parse(text);
+        }
+
+        // Beispiel-Daten aus den beiden hochgeladenen PDFs laden
+        function loadDemoData() {
+            switchTab("current");
+            records = [
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: "Alert - Augsburg",
+                    datum: "23.11.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "814",
+                    nettoOhneMuell: 8420,
+                    muell: 580,
+                    nettoMitMuell: 9000,
+                    info: "Scan 1 (S. 1) • Brutto 23.200 / Tara 14.200 / Netto 9.000 kg • Lkw MAFI • KW50",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 1"
+                },
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: "Alkordia - DA",
+                    datum: "23.12.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "DA-QT-224",
+                    nettoOhneMuell: 1220,
+                    muell: 50,
+                    nettoMitMuell: 1270,
+                    info: "Scan 1 (S. 2) • Brutto 3.780 / Tara 2.510 / Netto 1.270 kg",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 2"
+                },
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: "EAD - Darmstadt",
+                    datum: "23.12.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "DA-EA-619",
+                    nettoOhneMuell: 1110,
+                    muell: 0,
+                    nettoMitMuell: 1110,
+                    info: "Scan 1 (S. 3) • Brutto 2.700 / Tara 1.590 / Netto 1.110 kg",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 3"
+                },
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: normalizeSupplierName("ATLI-Asenov-Text"),
+                    datum: "23.12.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "HB-WA-201",
+                    nettoOhneMuell: 1120,
+                    muell: 110,
+                    nettoMitMuell: 1230,
+                    info: "Scan 1 (S. 4) • Brutto 3.820 / Tara 2.570 / Netto 1.230 kg",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 4"
+                },
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: "Alkordia - DA",
+                    datum: "23.12.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "DA-QT-224",
+                    nettoOhneMuell: 770,
+                    muell: 60,
+                    nettoMitMuell: 830,
+                    info: "Scan 2 (S. 1) • Brutto 3.330 / Tara 2.500 / Netto 830 kg",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180137 (002).pdf – Seite 1"
+                },
+                {
+                    id: crypto.randomUUID(),
+                    anlieferer: "EAD - Darmstadt",
+                    datum: "23.12.2026",
+                    destination: "Darmstadt",
+                    brueckennummer: "DA-EA-619",
+                    nettoOhneMuell: 1030,
+                    muell: 0,
+                    nettoMitMuell: 1030,
+                    info: "Scan 2 (S. 2) • Brutto 3.790 / Tara 2.750 / Netto 1.030 kg",
+                    imageDataUrl: null,
+                    sourceLabel: "Scan_Logistik-DA_20261223_180137 (002).pdf – Seite 2"
+                }
+            ];
+            renderTable();
+            updateStatus("Beispiel-Daten aus deinen 2 gescannten PDFs geladen (6 Wiegescheine inkl. Netto mit Müll).", "success", 100, "6 / 6 Seiten");
+            showToast("6 Wiegescheine mit den Partner-Bezeichnungen geladen!", "success");
+        }
+
+        // Initialisierung
+        populateSuppliersDatalist();
+        updateApiKeyBadge();
+        renderTable();
+        renderArchive();
+    </script>
+</body>
+</html>
