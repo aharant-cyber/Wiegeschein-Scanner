@@ -1323,19 +1323,31 @@ WICHTIG: Gib Gewichte immer in kg als Zahl ohne Tausenderpunkt zurück (z. B. 84
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, writeBatch, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCw0c-Hw8gq5Q3GQP7MKunwDTmx05o3leQ",
+            authDomain: "wiegeschein-scanner-65ebf.firebaseapp.com",
+            databaseURL: "https://wiegeschein-scanner-65ebf-default-rtdb.firebaseio.com",
+            projectId: "wiegeschein-scanner-65ebf",
+            storageBucket: "wiegeschein-scanner-65ebf.firebasestorage.app",
+            messagingSenderId: "797071763141",
+            appId: "1:797071763141:web:8e58fdea87ce4d1fd132ac",
+            collectionName: "wiegescheine_darmstadt"
+        };
+
         let fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbUnsub = null;
 
         function loadCfg() {
             try {
                 const p = JSON.parse(localStorage.getItem(STORAGE_FIREBASE_CFG_KEY) || "{}");
+                const projectId = p.projectId || DEFAULT_FIREBASE_CONFIG.projectId;
                 return {
-                    apiKey: p.apiKey || "",
-                    projectId: p.projectId || "",
-                    authDomain: p.authDomain || (p.projectId ? `${p.projectId}.firebaseapp.com` : ""),
-                    collectionName: p.collectionName || "wiegescheine_darmstadt"
+                    apiKey: p.apiKey || DEFAULT_FIREBASE_CONFIG.apiKey,
+                    projectId,
+                    authDomain: p.authDomain || DEFAULT_FIREBASE_CONFIG.authDomain || (projectId ? `${projectId}.firebaseapp.com` : ""),
+                    collectionName: p.collectionName || DEFAULT_FIREBASE_CONFIG.collectionName
                 };
             } catch (_) {
-                return { apiKey: "", projectId: "", authDomain: "", collectionName: "wiegescheine_darmstadt" };
+                return { ...DEFAULT_FIREBASE_CONFIG };
             }
         }
 
