@@ -58,6 +58,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    Firebase <span id="firebaseBadge" class="ml-1 inline-block w-2 h-2 rounded-full bg-slate-300"></span>
+                </button>
                 <button onclick="openApiKeyModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     API-Key <span id="apiKeyBadge" class="ml-1 inline-block w-2 h-2 rounded-full bg-amber-400"></span>
                 </button>
@@ -223,6 +226,9 @@
         <section id="viewArchive" class="hidden space-y-4">
             <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
+                    <div id="archiveSyncStatus" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600">
+                        Modus: Lokal (Browser)
+                    </div>
                     <input type="text" id="archiveSearch" oninput="renderArchive()" placeholder="Suche nach Partner, Datum, Brückennummer..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-72 focus:outline-none focus:border-blue-500">
                     <select id="archiveMonthFilter" onchange="renderArchive()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
                         <option value="">Alle Monate</option>
@@ -295,6 +301,271 @@
             </div>
         </div>
     </div>
+
+    <!-- Firebase Konfigurations- & Login-Modal -->
+    <div id="firebaseModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Firebase Gemeinsames Archiv</h3>
+                <span id="firebaseAuthState" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Nicht verbunden</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Verbinde das Archiv mit einem Firebase-Projekt (Firestore + E-Mail/Passwort-Login), damit alle Kollegen mit dem Link denselben Datenbestand live sehen.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">apiKey</label>
+                    <input id="fbApiKey" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="AIza...">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">projectId</label>
+                    <input id="fbProjectId" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="mein-projekt">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">authDomain</label>
+                    <input id="fbAuthDomain" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="mein-projekt.firebaseapp.com">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">Collection-Pfad</label>
+                    <input id="fbCollection" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="wiegescheine_darmstadt">
+                </div>
+            </div>
+            <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">Team E-Mail</label>
+                    <input id="fbEmail" type="email" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="team@firma.de">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">Passwort</label>
+                    <input id="fbPassword" type="password" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="••••••••">
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div class="flex gap-2">
+                    <button onclick="signInFirebase()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Anmelden & Sync</button>
+                    <button onclick="signOutFirebase()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abmelden</button>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Schließen</button>
+                    <button onclick="saveFirebaseConfig()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Konfig speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            writeBatch,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const STORAGE_FIREBASE_CFG_KEY = "wiegeschein_firebase_cfg_v1";
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let fbUser = null;
+        let fbUnsubscribe = null;
+
+        function loadFirebaseConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_FIREBASE_CFG_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    apiKey: parsed.apiKey || "",
+                    projectId: parsed.projectId || "",
+                    authDomain: parsed.authDomain || (parsed.projectId ? `${parsed.projectId}.firebaseapp.com` : ""),
+                    collectionName: parsed.collectionName || "wiegescheine_darmstadt"
+                };
+            } catch (_) {
+                return { apiKey: "", projectId: "", authDomain: "", collectionName: "wiegescheine_darmstadt" };
+            }
+        }
+
+        function updateFirebaseUI(stateText, badgeColor) {
+            const badge = document.getElementById("firebaseBadge");
+            const authState = document.getElementById("firebaseAuthState");
+            const syncStatus = document.getElementById("archiveSyncStatus");
+            if (badge) badge.className = `ml-1 inline-block w-2 h-2 rounded-full ${badgeColor}`;
+            if (authState) authState.textContent = stateText;
+            if (syncStatus) {
+                syncStatus.textContent = fbUser
+                    ? `Modus: Firebase Live-Sync (${fbUser.email || "angemeldet"})`
+                    : "Modus: Lokal (Browser)";
+            }
+        }
+
+        function stopFirebaseSync() {
+            if (typeof fbUnsubscribe === "function") {
+                fbUnsubscribe();
+                fbUnsubscribe = null;
+            }
+        }
+
+        function startFirebaseSync() {
+            stopFirebaseSync();
+            const cfg = loadFirebaseConfig();
+            if (!fbDb || !fbUser || !cfg.projectId) return;
+
+            const colRef = collection(fbDb, cfg.collectionName || "wiegescheine_darmstadt");
+            updateFirebaseUI("Live-Sync aktiv", "bg-emerald-500");
+
+            fbUnsubscribe = onSnapshot(colRef, (snap) => {
+                const remoteRows = [];
+                snap.forEach(d => {
+                    const data = d.data() || {};
+                    remoteRows.push({
+                        ...data,
+                        id: data.id || d.id,
+                        anlieferer: window.normalizeSupplierName(data.anlieferer),
+                        destination: data.destination || "Darmstadt"
+                    });
+                });
+                remoteRows.sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || "")));
+                window.setArchiveData(remoteRows, { persistLocal: true });
+            }, (err) => {
+                console.error("Firestore onSnapshot Fehler:", err);
+                updateFirebaseUI("Sync-Fehler", "bg-rose-500");
+                window.showToast("Firebase Live-Sync fehlgeschlagen (Regeln/Rechte prüfen).", "error");
+            });
+        }
+
+        function initFirebaseClient() {
+            const cfg = loadFirebaseConfig();
+            if (!cfg.apiKey || !cfg.projectId) {
+                updateFirebaseUI("Nicht konfiguriert", "bg-slate-300");
+                return false;
+            }
+            try {
+                const appConfig = {
+                    apiKey: cfg.apiKey.trim(),
+                    projectId: cfg.projectId.trim(),
+                    authDomain: (cfg.authDomain || `${cfg.projectId.trim()}.firebaseapp.com`).trim()
+                };
+                fbApp = getApps().length ? getApps()[0] : initializeApp(appConfig);
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+
+                onAuthStateChanged(fbAuth, (user) => {
+                    fbUser = user;
+                    if (user) {
+                        startFirebaseSync();
+                    } else {
+                        stopFirebaseSync();
+                        updateFirebaseUI("Konfiguriert (abgemeldet)", "bg-amber-400");
+                    }
+                });
+                return true;
+            } catch (err) {
+                console.error("Firebase Init Fehler:", err);
+                updateFirebaseUI("Init-Fehler", "bg-rose-500");
+                return false;
+            }
+        }
+
+        window.openFirebaseModal = function () {
+            const cfg = loadFirebaseConfig();
+            document.getElementById("fbApiKey").value = cfg.apiKey;
+            document.getElementById("fbProjectId").value = cfg.projectId;
+            document.getElementById("fbAuthDomain").value = cfg.authDomain;
+            document.getElementById("fbCollection").value = cfg.collectionName;
+            const m = document.getElementById("firebaseModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        };
+
+        window.closeFirebaseModal = function () {
+            const m = document.getElementById("firebaseModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        };
+
+        window.saveFirebaseConfig = function () {
+            const cfg = {
+                apiKey: document.getElementById("fbApiKey").value.trim(),
+                projectId: document.getElementById("fbProjectId").value.trim(),
+                authDomain: document.getElementById("fbAuthDomain").value.trim(),
+                collectionName: (document.getElementById("fbCollection").value || "wiegescheine_darmstadt").trim()
+            };
+            localStorage.setItem(STORAGE_FIREBASE_CFG_KEY, JSON.stringify(cfg));
+            stopFirebaseSync();
+            fbApp = null;
+            fbAuth = null;
+            fbDb = null;
+            initFirebaseClient();
+            window.showToast("Firebase-Konfiguration gespeichert.", "success");
+        };
+
+        window.signInFirebase = async function () {
+            window.saveFirebaseConfig();
+            if (!fbAuth) return;
+            const email = document.getElementById("fbEmail").value.trim();
+            const password = document.getElementById("fbPassword").value;
+            if (!email || !password) {
+                window.showToast("Bitte Team E-Mail und Passwort eingeben.", "error");
+                return;
+            }
+            try {
+                await signInWithEmailAndPassword(fbAuth, email, password);
+                window.showToast("Bei Firebase angemeldet – Live-Sync aktiv.", "success");
+                window.closeFirebaseModal();
+            } catch (err) {
+                console.error("Firebase Login Fehler:", err);
+                window.showToast(`Login fehlgeschlagen: ${err.message || err}`, "error");
+            }
+        };
+
+        window.signOutFirebase = async function () {
+            if (!fbAuth) return;
+            try {
+                await signOut(fbAuth);
+                window.showToast("Von Firebase abgemeldet.", "info");
+            } catch (err) {
+                window.showToast(`Abmelden fehlgeschlagen: ${err.message || err}`, "error");
+            }
+        };
+
+        window.firebaseBridge = {
+            isConnected: () => Boolean(fbDb && fbUser),
+            upsertItems: async (items) => {
+                if (!fbDb || !fbUser || !Array.isArray(items) || !items.length) return;
+                const cfg = loadFirebaseConfig();
+                const colName = cfg.collectionName || "wiegescheine_darmstadt";
+                const batch = writeBatch(fbDb);
+                items.forEach(item => {
+                    const id = String(item.id || crypto.randomUUID());
+                    const ref = doc(fbDb, colName, id);
+                    batch.set(ref, { ...item, id }, { merge: true });
+                });
+                await batch.commit();
+            },
+            deleteItem: async (id) => {
+                if (!fbDb || !fbUser || !id) return;
+                const cfg = loadFirebaseConfig();
+                await deleteDoc(doc(fbDb, cfg.collectionName || "wiegescheine_darmstadt", String(id)));
+            },
+            replaceAll: async (items, previousIds = []) => {
+                if (!fbDb || !fbUser) return;
+                const cfg = loadFirebaseConfig();
+                const colName = cfg.collectionName || "wiegescheine_darmstadt";
+                const batch = writeBatch(fbDb);
+                previousIds.forEach(id => batch.delete(doc(fbDb, colName, String(id))));
+                items.forEach(item => {
+                    const id = String(item.id || crypto.randomUUID());
+                    batch.set(doc(fbDb, colName, id), { ...item, id });
+                });
+                await batch.commit();
+            }
+        };
+
+        initFirebaseClient();
+    </script>
 
     <script>
         // PDF.js Worker konfigurieren
@@ -684,15 +955,26 @@
             }
         }
 
+        function setArchiveData(nextArchive, { persistLocal = true } = {}) {
+            archive = Array.isArray(nextArchive) ? nextArchive : [];
+            if (persistLocal) saveArchiveToStorage();
+            populateArchiveMonthFilter();
+            renderArchive();
+        }
+
         function archiveSingleRecord(id) {
             const rec = records.find(r => r.id === id);
             if (!rec) return;
             const { imageDataUrl, ...cleanRec } = rec;
-            archive.unshift({ ...cleanRec, archivedAt: new Date().toISOString() });
+            const entry = { ...cleanRec, archivedAt: new Date().toISOString() };
+            archive = [entry, ...archive];
             records = records.filter(r => r.id !== id);
             saveArchiveToStorage();
             renderTable();
             renderArchive();
+            if (window.firebaseBridge?.isConnected()) {
+                window.firebaseBridge.upsertItems([entry]).catch(() => showToast("Firebase-Upload fehlgeschlagen.", "error"));
+            }
             showToast("Eintrag ins Archiv verschoben.", "success");
         }
 
@@ -711,6 +993,9 @@
             saveArchiveToStorage();
             renderTable();
             renderArchive();
+            if (window.firebaseBridge?.isConnected()) {
+                window.firebaseBridge.upsertItems(moved).catch(() => showToast("Firebase-Sync teilweise fehlgeschlagen.", "error"));
+            }
             showToast(`${moved.length} Wiegescheine ins Archiv übernommen.`, "success");
         }
 
@@ -769,12 +1054,19 @@
             archive = archive.filter(r => r.id !== id);
             saveArchiveToStorage();
             renderArchive();
+            if (window.firebaseBridge?.isConnected()) {
+                window.firebaseBridge.deleteItem(id).catch(() => showToast("Firebase-Löschen fehlgeschlagen.", "error"));
+            }
         }
 
         function clearArchive() {
+            const prevIds = archive.map(r => r.id).filter(Boolean);
             archive = [];
             saveArchiveToStorage();
             renderArchive();
+            if (window.firebaseBridge?.isConnected()) {
+                window.firebaseBridge.replaceAll([], prevIds).catch(() => showToast("Firebase-Leeren fehlgeschlagen.", "error"));
+            }
             showToast("Archiv geleert.", "info");
         }
 
@@ -796,6 +1088,7 @@
                 try {
                     const data = JSON.parse(reader.result);
                     if (!Array.isArray(data)) throw new Error("Ungültiges Format");
+                    const prevIds = archive.map(r => r.id).filter(Boolean);
                     archive = data.map(r => ({
                         ...r,
                         id: r.id || crypto.randomUUID(),
@@ -805,6 +1098,9 @@
                     saveArchiveToStorage();
                     populateArchiveMonthFilter();
                     renderArchive();
+                    if (window.firebaseBridge?.isConnected()) {
+                        window.firebaseBridge.replaceAll(archive, prevIds).catch(() => showToast("Firebase-Import fehlgeschlagen.", "error"));
+                    }
                     showToast("Archiv aus JSON wiederhergestellt.", "success");
                 } catch (e) {
                     showToast("JSON-Datei konnte nicht geladen werden.", "error");
