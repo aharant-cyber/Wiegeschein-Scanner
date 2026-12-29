@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wiegeschein-Scanner & Erfassung (Logistik Darmstadt)</title>
+    <title>Wiegeschein-Scanner &amp; Erfassung (Logistik Darmstadt)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -52,22 +52,22 @@
                     DA
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Wiegeschein-Scanner & Erfassung</h1>
-                    <p class="text-xs text-slate-500">Logistik Darmstadt • Destination fest: Darmstadt • Partner-Abgleich & Archiv</p>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Wiegeschein-Scanner &amp; Erfassung</h1>
+                    <p class="text-xs text-slate-500">Logistik Darmstadt • Destination fest: Darmstadt • Partner-Abgleich &amp; Archiv</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="openFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     Firebase <span id="firebaseBadge" class="ml-1 inline-block w-2 h-2 rounded-full bg-slate-300"></span>
                 </button>
-                <button onclick="openApiKeyModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="openApiKeyModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     API-Key <span id="apiKeyBadge" class="ml-1 inline-block w-2 h-2 rounded-full bg-amber-400"></span>
                 </button>
-                <button onclick="loadDemoData()" class="px-3 py-2 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+                <button type="button" onclick="loadDemoData()" class="px-3 py-2 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
                     Beispiel-Daten (2 Scans / 6 Scheine)
                 </button>
-                <button onclick="toggleSplitView()" id="splitToggleBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="toggleSplitView()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     Splitscreen Scan
                 </button>
             </div>
@@ -79,25 +79,25 @@
 
     <!-- Hauptbereich -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-        <!-- Navigation Tabs -->
+        <!-- Navigation Tabs & Export -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="inline-flex rounded-xl bg-slate-200/70 p-1">
-                <button id="tabCurrent" onclick="switchTab('current')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+                <button type="button" id="tabCurrent" onclick="switchTab('current')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
                     Aktuelle Erfassung (<span id="currentCountBadge">0</span>)
                 </button>
-                <button id="tabArchive" onclick="switchTab('archive')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                <button type="button" id="tabArchive" onclick="switchTab('archive')" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
                     Dauerhaftes Archiv (<span id="archiveCountBadge">0</span>)
                 </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="copyForExcel()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                <button type="button" onclick="copyForExcel()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
                     Für Excel kopieren (Strg+V)
                 </button>
-                <button onclick="exportCSV()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="exportCSV()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     CSV Export
                 </button>
-                <button onclick="exportXLSX()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                <button type="button" onclick="exportXLSX()" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                     XLSX Export
                 </button>
             </div>
@@ -125,7 +125,6 @@
 
         <!-- ANSICHT 1: AKTUELLE ERFASSUNG -->
         <section id="viewCurrent" class="space-y-5">
-            <!-- Upload-Bereich -->
             <div id="dropZone" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center transition cursor-pointer hover:border-blue-400">
                 <input type="file" id="pdfInput" accept="application/pdf" multiple class="hidden">
                 <div class="max-w-xl mx-auto space-y-2">
@@ -133,17 +132,17 @@
                         Gescannte Wiegeschein-PDFs hierher ziehen oder klicken
                     </div>
                     <p class="text-xs text-slate-500">
-                        Mehrseiten-PDFs werden automatisch seitenweise gerendert und mit Partner-Abgleich ausgelesen.
+                        Mehrseiten-PDFs werden seitenweise gerendert und mit Gemini-OCR ausgelesen.
                     </p>
                 </div>
             </div>
 
-            <!-- Status & Fortschritt -->
             <div id="statusBox" class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <span id="statusText" class="text-sm text-slate-700">Bereit für PDF-Upload oder Beispiel-Daten.</span>
                 <div class="flex items-center gap-3">
-                    <span id="statusText" class="text-sm text-slate-700">Bereit für PDF-Upload oder Beispiel-Daten.</span>
-                </div>
-                <div class="flex items-center gap-3">
+                    <button type="button" id="cancelOcrBtn" onclick="abortOcrProcess()" class="hidden px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 transition">
+                        Abbrechen
+                    </button>
                     <span id="progressLabel" class="text-xs font-medium text-slate-500">0 / 0 Seiten</span>
                     <div class="w-36 h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div id="progressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
@@ -151,20 +150,21 @@
                 </div>
             </div>
 
-            <!-- Splitscreen-Container -->
             <div id="workspaceGrid" class="grid grid-cols-1 gap-5">
-                <!-- Tabelle -->
                 <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
                         <div class="flex items-center gap-2">
-                            <button onclick="addEmptyRow()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+                            <button type="button" onclick="addEmptyRow()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
                                 + Zeile hinzufügen
                             </button>
-                            <button onclick="moveCurrentToArchive()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
-                                In Archiv übernehmen & leeren
+                            <button type="button" onclick="moveCurrentToArchive()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
+                                In Archiv übernehmen &amp; leeren
                             </button>
+                            <span id="duplicateSummaryBadge" class="hidden px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-100 text-amber-800 border border-amber-300">
+                                0 Dubletten erkannt
+                            </span>
                         </div>
-                        <button onclick="clearCurrentRecords()" class="px-3 py-1.5 text-xs font-medium rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                        <button type="button" onclick="clearCurrentRecords()" class="px-3 py-1.5 text-xs font-medium rounded-lg text-rose-600 hover:bg-rose-50 transition">
                             Tabelle leeren
                         </button>
                     </div>
@@ -198,7 +198,6 @@
                     </div>
                 </div>
 
-                <!-- Scan-Vorschau (Splitscreen) -->
                 <div id="previewPanel" class="hidden bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                         <div>
@@ -206,10 +205,10 @@
                             <p id="previewSourceLabel" class="text-xs text-slate-500">Kein Scan ausgewählt</p>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button onclick="zoomPreview(-0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">-</button>
+                            <button type="button" onclick="zoomPreview(-0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">-</button>
                             <span id="zoomLabel" class="text-xs font-medium px-1.5 text-slate-600">100%</span>
-                            <button onclick="zoomPreview(0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">+</button>
-                            <button onclick="toggleSplitView(false)" class="ml-2 px-2.5 py-1 text-xs rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Schließen</button>
+                            <button type="button" onclick="zoomPreview(0.25)" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-50">+</button>
+                            <button type="button" onclick="toggleSplitView(false)" class="ml-2 px-2.5 py-1 text-xs rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Schließen</button>
                         </div>
                     </div>
                     <div class="p-4 bg-slate-100 overflow-auto max-h-[620px] flex items-start justify-center">
@@ -235,14 +234,14 @@
                     </select>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="downloadArchiveBackup()" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                    <button type="button" onclick="downloadArchiveBackup()" class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
                         JSON-Backup laden
                     </button>
                     <label class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
                         JSON wiederherstellen
                         <input type="file" accept="application/json" onchange="restoreArchiveBackup(event)" class="hidden">
                     </label>
-                    <button onclick="clearArchive()" class="px-3 py-2 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                    <button type="button" onclick="clearArchive()" class="px-3 py-2 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 transition">
                         Archiv leeren
                     </button>
                 </div>
@@ -271,15 +270,14 @@
         </section>
     </main>
 
-    <!-- Autovervollständigung für Partner-Stammdaten -->
     <datalist id="suppliersDatalist"></datalist>
 
     <!-- API-Key Modal -->
     <div id="apiKeyModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 class="text-base font-bold text-slate-900">Gemini API-Key & Modell für PDF-OCR</h3>
+            <h3 class="text-base font-bold text-slate-900">Gemini API-Key &amp; Modell für PDF-OCR</h3>
             <p class="text-xs text-slate-600 leading-relaxed">
-                Für das automatische Auslesen neuer PDF-Scans wird ein Gemini API-Key lokal im Browser gespeichert. Bei 404 wechselt das Tool automatisch auf verfügbare Modelle.
+                Für das Auslesen neuer PDF-Scans wird der API-Key lokal im Browser gespeichert.
             </p>
             <div class="space-y-3">
                 <div>
@@ -290,28 +288,26 @@
                     <label class="block text-xs font-medium text-slate-700 mb-1">Bevorzugtes Gemini-Modell</label>
                     <select id="modelSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
                         <option value="auto">Automatisch (empfohlen, mit Fallback)</option>
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
                         <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                     </select>
                 </div>
             </div>
             <div class="flex justify-end gap-2">
-                <button onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abbrechen</button>
-                <button onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Speichern</button>
+                <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abbrechen</button>
+                <button type="button" onclick="saveApiKey()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Speichern</button>
             </div>
         </div>
     </div>
 
-    <!-- Firebase Konfigurations- & Login-Modal -->
+    <!-- Firebase Modal -->
     <div id="firebaseModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-slate-900">Firebase Gemeinsames Archiv</h3>
                 <span id="firebaseAuthState" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Nicht verbunden</span>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Verbinde das Archiv mit einem Firebase-Projekt (Firestore + E-Mail/Passwort-Login), damit alle Kollegen mit dem Link denselben Datenbestand live sehen.
-            </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div>
                     <label class="block font-medium text-slate-700 mb-1">apiKey</label>
@@ -342,564 +338,329 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <div class="flex gap-2">
-                    <button onclick="signInFirebase()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Anmelden & Sync</button>
-                    <button onclick="signOutFirebase()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abmelden</button>
+                    <button type="button" onclick="signInFirebase()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Anmelden &amp; Sync</button>
+                    <button type="button" onclick="signOutFirebase()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Abmelden</button>
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="closeFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Schließen</button>
-                    <button onclick="saveFirebaseConfig()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Konfig speichern</button>
+                    <button type="button" onclick="closeFirebaseModal()" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Schließen</button>
+                    <button type="button" onclick="saveFirebaseConfig()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Konfig speichern</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            collection,
-            doc,
-            setDoc,
-            deleteDoc,
-            writeBatch,
-            onSnapshot
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const STORAGE_FIREBASE_CFG_KEY = "wiegeschein_firebase_cfg_v1";
-        let fbApp = null;
-        let fbAuth = null;
-        let fbDb = null;
-        let fbUser = null;
-        let fbUnsubscribe = null;
-
-        function loadFirebaseConfig() {
-            try {
-                const raw = localStorage.getItem(STORAGE_FIREBASE_CFG_KEY);
-                const parsed = raw ? JSON.parse(raw) : {};
-                return {
-                    apiKey: parsed.apiKey || "",
-                    projectId: parsed.projectId || "",
-                    authDomain: parsed.authDomain || (parsed.projectId ? `${parsed.projectId}.firebaseapp.com` : ""),
-                    collectionName: parsed.collectionName || "wiegescheine_darmstadt"
-                };
-            } catch (_) {
-                return { apiKey: "", projectId: "", authDomain: "", collectionName: "wiegescheine_darmstadt" };
-            }
-        }
-
-        function updateFirebaseUI(stateText, badgeColor) {
-            const badge = document.getElementById("firebaseBadge");
-            const authState = document.getElementById("firebaseAuthState");
-            const syncStatus = document.getElementById("archiveSyncStatus");
-            if (badge) badge.className = `ml-1 inline-block w-2 h-2 rounded-full ${badgeColor}`;
-            if (authState) authState.textContent = stateText;
-            if (syncStatus) {
-                syncStatus.textContent = fbUser
-                    ? `Modus: Firebase Live-Sync (${fbUser.email || "angemeldet"})`
-                    : "Modus: Lokal (Browser)";
-            }
-        }
-
-        function stopFirebaseSync() {
-            if (typeof fbUnsubscribe === "function") {
-                fbUnsubscribe();
-                fbUnsubscribe = null;
-            }
-        }
-
-        function startFirebaseSync() {
-            stopFirebaseSync();
-            const cfg = loadFirebaseConfig();
-            if (!fbDb || !fbUser || !cfg.projectId) return;
-
-            const colRef = collection(fbDb, cfg.collectionName || "wiegescheine_darmstadt");
-            updateFirebaseUI("Live-Sync aktiv", "bg-emerald-500");
-
-            fbUnsubscribe = onSnapshot(colRef, (snap) => {
-                const remoteRows = [];
-                snap.forEach(d => {
-                    const data = d.data() || {};
-                    remoteRows.push({
-                        ...data,
-                        id: data.id || d.id,
-                        anlieferer: window.normalizeSupplierName(data.anlieferer),
-                        destination: data.destination || "Darmstadt"
-                    });
-                });
-                remoteRows.sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || "")));
-                window.setArchiveData(remoteRows, { persistLocal: true });
-            }, (err) => {
-                console.error("Firestore onSnapshot Fehler:", err);
-                updateFirebaseUI("Sync-Fehler", "bg-rose-500");
-                window.showToast("Firebase Live-Sync fehlgeschlagen (Regeln/Rechte prüfen).", "error");
-            });
-        }
-
-        function initFirebaseClient() {
-            const cfg = loadFirebaseConfig();
-            if (!cfg.apiKey || !cfg.projectId) {
-                updateFirebaseUI("Nicht konfiguriert", "bg-slate-300");
-                return false;
-            }
-            try {
-                const appConfig = {
-                    apiKey: cfg.apiKey.trim(),
-                    projectId: cfg.projectId.trim(),
-                    authDomain: (cfg.authDomain || `${cfg.projectId.trim()}.firebaseapp.com`).trim()
-                };
-                fbApp = getApps().length ? getApps()[0] : initializeApp(appConfig);
-                fbAuth = getAuth(fbApp);
-                fbDb = getFirestore(fbApp);
-
-                onAuthStateChanged(fbAuth, (user) => {
-                    fbUser = user;
-                    if (user) {
-                        startFirebaseSync();
-                    } else {
-                        stopFirebaseSync();
-                        updateFirebaseUI("Konfiguriert (abgemeldet)", "bg-amber-400");
-                    }
-                });
-                return true;
-            } catch (err) {
-                console.error("Firebase Init Fehler:", err);
-                updateFirebaseUI("Init-Fehler", "bg-rose-500");
-                return false;
-            }
-        }
-
-        window.openFirebaseModal = function () {
-            const cfg = loadFirebaseConfig();
-            document.getElementById("fbApiKey").value = cfg.apiKey;
-            document.getElementById("fbProjectId").value = cfg.projectId;
-            document.getElementById("fbAuthDomain").value = cfg.authDomain;
-            document.getElementById("fbCollection").value = cfg.collectionName;
-            const m = document.getElementById("firebaseModal");
-            m.classList.remove("hidden");
-            m.classList.add("flex");
-        };
-
-        window.closeFirebaseModal = function () {
-            const m = document.getElementById("firebaseModal");
-            m.classList.add("hidden");
-            m.classList.remove("flex");
-        };
-
-        window.saveFirebaseConfig = function () {
-            const cfg = {
-                apiKey: document.getElementById("fbApiKey").value.trim(),
-                projectId: document.getElementById("fbProjectId").value.trim(),
-                authDomain: document.getElementById("fbAuthDomain").value.trim(),
-                collectionName: (document.getElementById("fbCollection").value || "wiegescheine_darmstadt").trim()
-            };
-            localStorage.setItem(STORAGE_FIREBASE_CFG_KEY, JSON.stringify(cfg));
-            stopFirebaseSync();
-            fbApp = null;
-            fbAuth = null;
-            fbDb = null;
-            initFirebaseClient();
-            window.showToast("Firebase-Konfiguration gespeichert.", "success");
-        };
-
-        window.signInFirebase = async function () {
-            window.saveFirebaseConfig();
-            if (!fbAuth) return;
-            const email = document.getElementById("fbEmail").value.trim();
-            const password = document.getElementById("fbPassword").value;
-            if (!email || !password) {
-                window.showToast("Bitte Team E-Mail und Passwort eingeben.", "error");
-                return;
-            }
-            try {
-                await signInWithEmailAndPassword(fbAuth, email, password);
-                window.showToast("Bei Firebase angemeldet – Live-Sync aktiv.", "success");
-                window.closeFirebaseModal();
-            } catch (err) {
-                console.error("Firebase Login Fehler:", err);
-                window.showToast(`Login fehlgeschlagen: ${err.message || err}`, "error");
-            }
-        };
-
-        window.signOutFirebase = async function () {
-            if (!fbAuth) return;
-            try {
-                await signOut(fbAuth);
-                window.showToast("Von Firebase abgemeldet.", "info");
-            } catch (err) {
-                window.showToast(`Abmelden fehlgeschlagen: ${err.message || err}`, "error");
-            }
-        };
-
-        window.firebaseBridge = {
-            isConnected: () => Boolean(fbDb && fbUser),
-            upsertItems: async (items) => {
-                if (!fbDb || !fbUser || !Array.isArray(items) || !items.length) return;
-                const cfg = loadFirebaseConfig();
-                const colName = cfg.collectionName || "wiegescheine_darmstadt";
-                const batch = writeBatch(fbDb);
-                items.forEach(item => {
-                    const id = String(item.id || crypto.randomUUID());
-                    const ref = doc(fbDb, colName, id);
-                    batch.set(ref, { ...item, id }, { merge: true });
-                });
-                await batch.commit();
-            },
-            deleteItem: async (id) => {
-                if (!fbDb || !fbUser || !id) return;
-                const cfg = loadFirebaseConfig();
-                await deleteDoc(doc(fbDb, cfg.collectionName || "wiegescheine_darmstadt", String(id)));
-            },
-            replaceAll: async (items, previousIds = []) => {
-                if (!fbDb || !fbUser) return;
-                const cfg = loadFirebaseConfig();
-                const colName = cfg.collectionName || "wiegescheine_darmstadt";
-                const batch = writeBatch(fbDb);
-                previousIds.forEach(id => batch.delete(doc(fbDb, colName, String(id))));
-                items.forEach(item => {
-                    const id = String(item.id || crypto.randomUUID());
-                    batch.set(doc(fbDb, colName, id), { ...item, id });
-                });
-                await batch.commit();
-            }
-        };
-
-        initFirebaseClient();
-    </script>
-
     <script>
-        // PDF.js Worker konfigurieren
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        }
-
+        // Konstanten & Zustand
         const STORAGE_ARCHIVE_KEY = "wiegeschein_archive_da_v1";
         const STORAGE_API_KEY = "wiegeschein_gemini_api_key_v1";
         const STORAGE_MODEL_KEY = "wiegeschein_gemini_model_v1";
+        const STORAGE_FIREBASE_CFG_KEY = "wiegeschein_firebase_cfg_v1";
+        const PDF_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-        // Exakte Partner-Stammdaten
         const KNOWN_SUPPLIERS = [
-            "Alert - Augsburg",
-            "Alert - Ravensburg",
-            "Alert - Hofstetten",
-            "Alkordia - DA",
-            "Asenov - DA",
-            "Asenov - Burgthann",
-            "Baker - Sulzbach",
-            "Baltic - Sulzbach",
-            "Felsch - Cottbus",
-            "Felsch - Lübben",
-            "Felsch - Nauen",
-            "Felsch - Senftenberg",
-            "Götz - Premich",
-            "Knepper - Schkeuditz",
-            "Lenich - Zwickau",
-            "Mirwald-Wenzenbach",
-            "Moges - Tutzingen",
-            "Öztemir - Windsbach",
-            "Öztemir-Dinkelsbühl",
-            "Öztemir - Darmstadt",
-            "RBM - Eggebeck",
-            "Seimebua - Burgthann",
-            "Seimebua - Dinkelsbühl",
-            "Seimebua - Großmehring",
-            "Seimebua - Leutershausen",
-            "Seimebua - Windsbach",
-            "Seimebua - Pfaffenhofen",
-            "Spasic - Bornum",
-            "Spasic - Northeim",
-            "Steinbrück - Erfurt",
-            "Strunz - Ennigerloh",
-            "Taiaa - DA",
-            "Wagner - Manching/Taufkirchen",
-            "Zaagougui - Schweinfurt",
-            "Wagner-Manching",
-            "Wagner-Taufkirchen",
-            "Remondis-Eilenburg",
-            "Radu - Windsbach",
-            "Radu - Dinkelsbühl",
-            "Neumann - Burgthann",
-            "Remondis-Quersa",
-            "Lenich - Jahnsdorf",
-            "Rutter-Großbeeren",
-            "Abou Amcha - Großbeeren",
-            "TX-Darmstadt",
-            "Schwaiger - Kochel am See",
-            "Anlieferungen-Darmstadt",
-            "Arche-Fürth",
-            "Arche-Veitsbronn",
-            "Arche-Heilsbronn",
-            "Arche-Nürnberg",
-            "BRK - Ansbach",
-            "BRK-Nürnberg",
-            "BRK-Schweinfurt",
-            "C & A - Apolda",
-            "C & A - Aschaffenburg",
-            "C & A - Darmstadt",
-            "C & A - Höchstadt a. d. Aisch",
-            "C & A - Mienenbüttel",
-            "C & A - Mönchengladbach",
-            "C & A - Peine",
-            "C & A - Villenoy",
-            "Dewald-Rottenbuch",
-            "Diakonie-Apolda",
-            "Diakonie-Weimar Bad Lobenstein",
-            "DRK-Bad Saulgau",
-            "DRK-Bodenseekreis",
-            "DRK-Calau",
-            "DRK-Chemnitz",
-            "DRK-Hameln",
-            "DRK-Meißen",
-            "DRK-Nürnberg",
-            "DRK-Muldenthal",
-            "DRK-Münzenberg",
-            "DRK-Niederlausitz",
-            "DRK-Schwerin",
-            "DRK-Sigmaringen",
-            "DRK-Sonneberg",
-            "DRK-Uckermark",
-            "EAD - Darmstadt",
-            "Goslarsche Höfe - Goslar",
-            "Kleinanlieferer-Apolda",
-            "Kommunalbetrieb-Jena",
-            "Werkstätten - Osnabrück",
-            "Packmee-Apolda",
-            "Sammlungen-Apolda",
-            "SAS-Schwerin",
-            "Stadt-Chemnitz",
-            "Stadt-Lübeck",
-            "Textilverwertung Wagner - Uffenheim",
-            "TXÖ-Lieboch",
-            "TXÖ-Wams",
-            "Kommunalbetrieb-Krefeld",
-            "Baumann - Dachau",
-            "Caritas Erfurt-Leinefelde",
-            "TX - Österreich",
-            "Interzero - Bitterfeld",
-            "AC-Aurich",
-            "Spasic - Burgthann",
-            "GAB-Kummerfeld",
-            "Sochorew-Senftenberg",
-            "Alert-Ulm",
-            "Devantier-Schwarzenberg",
+            "Alert - Augsburg", "Alert - Ravensburg", "Alert - Hofstetten", "Alkordia - DA",
+            "Asenov - DA", "Asenov - Burgthann", "Baker - Sulzbach", "Baltic - Sulzbach",
+            "Felsch - Cottbus", "Felsch - Lübben", "Felsch - Nauen", "Felsch - Senftenberg",
+            "Götz - Premich", "Knepper - Schkeuditz", "Lenich - Zwickau", "Mirwald-Wenzenbach",
+            "Moges - Tutzingen", "Öztemir - Windsbach", "Öztemir-Dinkelsbühl", "Öztemir - Darmstadt",
+            "RBM - Eggebeck", "Seimebua - Burgthann", "Seimebua - Dinkelsbühl", "Seimebua - Großmehring",
+            "Seimebua - Leutershausen", "Seimebua - Windsbach", "Seimebua - Pfaffenhofen",
+            "Spasic - Bornum", "Spasic - Northeim", "Steinbrück - Erfurt", "Strunz - Ennigerloh",
+            "Taiaa - DA", "Wagner - Manching/Taufkirchen", "Zaagougui - Schweinfurt",
+            "Wagner-Manching", "Wagner-Taufkirchen", "Remondis-Eilenburg", "Radu - Windsbach",
+            "Radu - Dinkelsbühl", "Neumann - Burgthann", "Remondis-Quersa", "Lenich - Jahnsdorf",
+            "Rutter-Großbeeren", "Abou Amcha - Großbeeren", "TX-Darmstadt", "Schwaiger - Kochel am See",
+            "Anlieferungen-Darmstadt", "Arche-Fürth", "Arche-Veitsbronn", "Arche-Heilsbronn",
+            "Arche-Nürnberg", "BRK - Ansbach", "BRK-Nürnberg", "BRK-Schweinfurt",
+            "C & A - Apolda", "C & A - Aschaffenburg", "C & A - Darmstadt", "C & A - Höchstadt a. d. Aisch",
+            "C & A - Mienenbüttel", "C & A - Mönchengladbach", "C & A - Peine", "C & A - Villenoy",
+            "Dewald-Rottenbuch", "Diakonie-Apolda", "Diakonie-Weimar Bad Lobenstein",
+            "DRK-Bad Saulgau", "DRK-Bodenseekreis", "DRK-Calau", "DRK-Chemnitz",
+            "DRK-Hameln", "DRK-Meißen", "DRK-Nürnberg", "DRK-Muldenthal",
+            "DRK-Münzenberg", "DRK-Niederlausitz", "DRK-Schwerin", "DRK-Sigmaringen",
+            "DRK-Sonneberg", "DRK-Uckermark", "EAD - Darmstadt", "Goslarsche Höfe - Goslar",
+            "Kleinanlieferer-Apolda", "Kommunalbetrieb-Jena", "Werkstätten - Osnabrück",
+            "Packmee-Apolda", "Sammlungen-Apolda", "SAS-Schwerin", "Stadt-Chemnitz",
+            "Stadt-Lübeck", "Textilverwertung Wagner - Uffenheim", "TXÖ-Lieboch", "TXÖ-Wams",
+            "Kommunalbetrieb-Krefeld", "Baumann - Dachau", "Caritas Erfurt-Leinefelde",
+            "TX - Österreich", "Interzero - Bitterfeld", "AC-Aurich", "Spasic - Burgthann",
+            "GAB-Kummerfeld", "Sochorew-Senftenberg", "Alert-Ulm", "Devantier-Schwarzenberg",
             "Achert-Aken"
         ];
 
         let records = [];
-        let archive = loadArchiveFromStorage();
+        let archive = [];
         let activeTab = "current";
         let splitViewOpen = false;
         let previewZoom = 1;
         let resolvedModelCache = null;
         let isProcessingFiles = false;
+        let workerDisabledForSession = false;
+        let currentAbortController = null;
 
-        function withTimeout(promise, ms, label = "Zeitüberschreitung") {
-            let timerId;
+        // Hilfsfunktionen für UI, Formatierung & Async-Steuerung
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function withTimeout(promise, ms, label = "Vorgang") {
+            let timer = null;
             const timeoutPromise = new Promise((_, reject) => {
-                timerId = setTimeout(() => reject(new Error(`${label} (${Math.round(ms / 1000)}s)`)), ms);
+                timer = setTimeout(() => reject(new Error(`${label}: Zeitüberschreitung nach ${Math.round(ms / 1000)}s`)), ms);
             });
-            return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
+            return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
         }
 
-        function fetchWithTimeout(url, options = {}, ms = 75000, label = "Netzwerk-Request") {
-            const controller = new AbortController();
-            const timerId = setTimeout(() => controller.abort(), ms);
-            return fetch(url, { ...options, signal: controller.signal })
-                .catch(err => {
-                    if (err && err.name === "AbortError") {
-                        throw new Error(`${label} (${Math.round(ms / 1000)}s)`);
-                    }
-                    throw err;
-                })
-                .finally(() => clearTimeout(timerId));
-        }
-
-        function populateSuppliersDatalist() {
-            const dl = document.getElementById("suppliersDatalist");
-            dl.innerHTML = KNOWN_SUPPLIERS.map(s => `<option value="${escapeHtml(s)}"></option>`).join("");
-        }
-
-        function normalizeSupplierName(rawName) {
-            const trimmed = String(rawName || "").trim();
-            if (!trimmed) return "Unbekannt";
-
-            const exact = KNOWN_SUPPLIERS.find(s => s.toLowerCase() === trimmed.toLowerCase());
-            if (exact) return exact;
-
-            if (/augsbur[gy]/i.test(trimmed)) return "Alert - Augsburg";
-            if (/asenov/i.test(trimmed)) return "Asenov - DA";
-            if (/alkordia/i.test(trimmed)) return "Alkordia - DA";
-            if (/^ead$/i.test(trimmed)) return "EAD - Darmstadt";
-            if (/anlieferungen.*darmstadt/i.test(trimmed)) return "Anlieferungen-Darmstadt";
-            if (/tx.*darmstadt/i.test(trimmed)) return "TX-Darmstadt";
-            if (/txö.*lieboch/i.test(trimmed)) return "TXÖ-Lieboch";
-            if (/txö.*wams/i.test(trimmed)) return "TXÖ-Wams";
-            if (/tx.*[öo]sterreich|^tx[öo]$/i.test(trimmed)) return "TX - Österreich";
-            if (/textilverwertung.*wagner/i.test(trimmed)) return "Textilverwertung Wagner - Uffenheim";
-            if (/diakonie.*weimar/i.test(trimmed)) return "Diakonie-Weimar Bad Lobenstein";
-            if (/kommunalbetrieb.*jena/i.test(trimmed)) return "Kommunalbetrieb-Jena";
-            if (/kommunalbetrieb.*krefeld/i.test(trimmed)) return "Kommunalbetrieb-Krefeld";
-
-            const lower = trimmed.toLowerCase();
-            const partial = KNOWN_SUPPLIERS.find(s => lower.includes(s.toLowerCase()) || s.toLowerCase().includes(lower));
-            return partial || trimmed;
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? "")
+        function escapeHtml(val) {
+            return String(val ?? "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
         function toNumber(val) {
-            const n = parseFloat(String(val ?? "0").replace(",", ".").replace(/[^\d.-]/g, ""));
-            return Number.isFinite(n) ? Math.round(n) : 0;
+            if (typeof val === "number") return Number.isFinite(val) ? Math.round(val * 100) / 100 : 0;
+            const cleaned = String(val ?? "")
+                .replace(/\s+/g, "")
+                .replace(/kg/gi, "")
+                .replace(/\.(?=\d{3}(?:\D|$))/g, "")
+                .replace(",", ".");
+            const parsed = parseFloat(cleaned);
+            return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0;
         }
 
-        function formatKg(num) {
-            return toNumber(num).toLocaleString("de-DE");
+        function formatKg(val) {
+            return toNumber(val).toLocaleString("de-DE");
+        }
+
+        function normalizeSupplierName(raw) {
+            const val = String(raw || "").trim();
+            if (!val) return "";
+            const norm = s => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "");
+            const target = norm(val);
+            const exact = KNOWN_SUPPLIERS.find(s => norm(s) === target);
+            if (exact) return exact;
+            const partial = KNOWN_SUPPLIERS.find(s => norm(s).includes(target) || target.includes(norm(s)));
+            return partial || val;
+        }
+
+        function getDuplicateKey(rec) {
+            const supplier = normalizeSupplierName(rec.anlieferer).toLowerCase().replace(/[^a-z0-9äöüß]+/g, "");
+            const date = String(rec.datum || "").trim().replace(/\s+/g, "");
+            const bridge = String(rec.brueckennummer || "").trim().toLowerCase().replace(/[^a-z0-9äöüß]+/g, "");
+            const weight = Math.round(toNumber(rec.nettoMitMuell) || toNumber(rec.nettoOhneMuell));
+            if (!supplier || !date || weight <= 0) return "";
+            return `${supplier}|${date}|${bridge}|${weight}`;
+        }
+
+        function findDuplicateStatus(rec) {
+            const key = getDuplicateKey(rec);
+            if (!key) return { isDuplicate: false, reasons: [] };
+
+            const reasons = [];
+            const inCurrent = records.some(other => other.id !== rec.id && getDuplicateKey(other) === key);
+            const inArchive = archive.some(other => other.id !== rec.id && getDuplicateKey(other) === key);
+
+            if (inCurrent) reasons.push("bereits in aktueller Tabelle");
+            if (inArchive) reasons.push("bereits im Archiv");
+            return { isDuplicate: reasons.length > 0, reasons };
+        }
+
+        function parseJsonLoose(rawText) {
+            if (!rawText) return {};
+            const cleaned = String(rawText)
+                .replace(/^```(?:json)?\s*/i, "")
+                .replace(/\s*```$/i, "")
+                .trim();
+            try {
+                return JSON.parse(cleaned);
+            } catch (_) {
+                const match = cleaned.match(/\{[\s\S]*\}/);
+                if (match) {
+                    try {
+                        return JSON.parse(match[0]);
+                    } catch (_) {
+                        return {};
+                    }
+                }
+                return {};
+            }
         }
 
         function showToast(message, type = "info") {
             const container = document.getElementById("toastContainer");
+            if (!container) return;
+            const el = document.createElement("div");
             const colors = {
                 success: "bg-emerald-600 text-white",
                 error: "bg-rose-600 text-white",
                 info: "bg-slate-900 text-white"
             };
-            const el = document.createElement("div");
-            el.className = `px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg ${colors[type] || colors.info}`;
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-opacity duration-300 ${colors[type] || colors.info}`;
             el.textContent = message;
             container.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
         }
 
-        function updateStatus(text, type = "info", percent = 0, label = "0 / 0 Seiten") {
-            const box = document.getElementById("statusBox");
-            const textEl = document.getElementById("statusText");
-            const bar = document.getElementById("progressBar");
-            const lbl = document.getElementById("progressLabel");
+        function updateStatus(text, type = "info", percent = null, label = null) {
+            const statusText = document.getElementById("statusText");
+            const progressBar = document.getElementById("progressBar");
+            const progressLabel = document.getElementById("progressLabel");
+            if (statusText) {
+                statusText.textContent = text;
+                statusText.className = `text-sm font-medium ${
+                    type === "error" ? "text-rose-600" : type === "success" ? "text-emerald-700" : "text-slate-700"
+                }`;
+            }
+            if (typeof percent === "number" && progressBar) {
+                progressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+            }
+            if (label !== null && progressLabel) {
+                progressLabel.textContent = label;
+            }
+        }
 
-            textEl.textContent = text;
-            bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
-            lbl.textContent = label;
-
-            box.classList.remove("border-emerald-300", "border-rose-300", "border-slate-200");
-            if (type === "success") box.classList.add("border-emerald-300");
-            else if (type === "error") box.classList.add("border-rose-300");
-            else box.classList.add("border-slate-200");
+        function populateSuppliersDatalist() {
+            const dl = document.getElementById("suppliersDatalist");
+            if (!dl) return;
+            dl.innerHTML = KNOWN_SUPPLIERS.map(s => `<option value="${escapeHtml(s)}"></option>`).join("");
         }
 
         function switchTab(tab) {
-            activeTab = tab;
-            const isCurrent = tab === "current";
-            document.getElementById("viewCurrent").classList.toggle("hidden", !isCurrent);
-            document.getElementById("viewArchive").classList.toggle("hidden", isCurrent);
-
+            activeTab = tab === "archive" ? "archive" : "current";
+            const viewCurrent = document.getElementById("viewCurrent");
+            const viewArchive = document.getElementById("viewArchive");
             const tabCurrent = document.getElementById("tabCurrent");
             const tabArchive = document.getElementById("tabArchive");
 
-            if (isCurrent) {
+            if (activeTab === "current") {
+                viewCurrent.classList.remove("hidden");
+                viewArchive.classList.add("hidden");
                 tabCurrent.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
                 tabArchive.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
             } else {
+                viewCurrent.classList.add("hidden");
+                viewArchive.classList.remove("hidden");
                 tabArchive.className = "px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition";
                 tabCurrent.className = "px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
-                populateArchiveMonthFilter();
-                renderArchive();
             }
             updateKPIs();
         }
 
         function updateKPIs() {
-            const source = activeTab === "current" ? records : getFilteredArchive();
-            const nettoOhne = source.reduce((acc, r) => acc + toNumber(r.nettoOhneMuell), 0);
-            const muell = source.reduce((acc, r) => acc + toNumber(r.muell), 0);
-            const nettoMit = source.reduce((acc, r) => acc + toNumber(r.nettoMitMuell), 0);
+            const src = activeTab === "current" ? records : getFilteredArchive();
+            let nettoOhne = 0, muell = 0, nettoMit = 0;
+            src.forEach(r => {
+                nettoOhne += toNumber(r.nettoOhneMuell);
+                muell += toNumber(r.muell);
+                nettoMit += toNumber(r.nettoMitMuell);
+            });
 
-            document.getElementById("currentCountBadge").textContent = records.length;
-            document.getElementById("archiveCountBadge").textContent = archive.length;
-            document.getElementById("kpiCount").textContent = source.length;
+            document.getElementById("kpiCount").textContent = String(src.length);
             document.getElementById("kpiNettoOhne").textContent = formatKg(nettoOhne);
             document.getElementById("kpiMuell").textContent = formatKg(muell);
             document.getElementById("kpiNettoMit").textContent = formatKg(nettoMit);
+
+            document.getElementById("currentCountBadge").textContent = String(records.length);
+            document.getElementById("archiveCountBadge").textContent = String(archive.length);
+
+            let curNettoOhne = 0, curMuell = 0, curNettoMit = 0;
+            records.forEach(r => {
+                curNettoOhne += toNumber(r.nettoOhneMuell);
+                curMuell += toNumber(r.muell);
+                curNettoMit += toNumber(r.nettoMitMuell);
+            });
+            document.getElementById("sumNettoOhne").textContent = formatKg(curNettoOhne);
+            document.getElementById("sumMuell").textContent = formatKg(curMuell);
+            document.getElementById("sumNettoMit").textContent = formatKg(curNettoMit);
         }
 
         function renderTable() {
             const tbody = document.getElementById("recordsBody");
+            const dupBadge = document.getElementById("duplicateSummaryBadge");
+            if (!tbody) return;
+            let duplicateCount = 0;
+
             if (!records.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="9" class="py-10 text-center text-sm text-slate-400">
-                            Noch keine Wiegescheine geladen. Lade ein PDF hoch oder klicke oben auf „Beispiel-Daten“.
-                        </td>
-                    </tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-sm text-slate-400">Noch keine Wiegescheine erfasst. PDF hochladen oder Zeile hinzufügen.</td></tr>`;
             } else {
-                tbody.innerHTML = records.map((r, idx) => `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-2 px-3 text-xs text-slate-400 font-medium">${idx + 1}</td>
-                        <td class="py-2 px-2">
-                            <input list="suppliersDatalist" value="${escapeHtml(r.anlieferer)}" onchange="updateRecordField('${r.id}', 'anlieferer', this.value)" class="table-input font-medium text-slate-900">
+                tbody.innerHTML = records.map((r, idx) => {
+                    const dup = findDuplicateStatus(r);
+                    if (dup.isDuplicate) duplicateCount++;
+                    const rowClass = dup.isDuplicate
+                        ? "bg-amber-50/90 hover:bg-amber-100/70"
+                        : "hover:bg-slate-50/80";
+                    const dupBadgeHtml = dup.isDuplicate
+                        ? `<span title="Mögliche Doppelerfassung (${escapeHtml(dup.reasons.join(', '))})" class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-200/80 text-amber-900">⚠ Dublette: ${escapeHtml(dup.reasons.join(" & "))}</span>`
+                        : "";
+
+                    return `
+                    <tr class="${rowClass}">
+                        <td class="py-2 px-3 text-xs text-slate-400 align-top pt-3">${idx + 1}</td>
+                        <td class="py-1.5 px-2">
+                            <input list="suppliersDatalist" value="${escapeHtml(r.anlieferer)}" onchange="updateRowField('${r.id}', 'anlieferer', this.value)" class="table-input font-medium text-slate-900" placeholder="Anlieferer...">
+                            ${dupBadgeHtml}
                         </td>
-                        <td class="py-2 px-2">
-                            <input value="${escapeHtml(r.datum)}" onchange="updateRecordField('${r.id}', 'datum', this.value)" class="table-input">
+                        <td class="py-1.5 px-2 align-top">
+                            <input value="${escapeHtml(r.datum)}" onchange="updateRowField('${r.id}', 'datum', this.value)" class="table-input" placeholder="TT.MM.JJJJ">
                         </td>
-                        <td class="py-2 px-2">
-                            <input value="${escapeHtml(r.destination || 'Darmstadt')}" onchange="updateRecordField('${r.id}', 'destination', this.value)" class="table-input text-slate-600">
+                        <td class="py-1.5 px-2 align-top">
+                            <input value="${escapeHtml(r.destination || 'Darmstadt')}" onchange="updateRowField('${r.id}', 'destination', this.value)" class="table-input text-slate-600">
                         </td>
-                        <td class="py-2 px-2">
-                            <input value="${escapeHtml(r.brueckennummer)}" onchange="updateRecordField('${r.id}', 'brueckennummer', this.value)" class="table-input">
+                        <td class="py-1.5 px-2 align-top">
+                            <input value="${escapeHtml(r.brueckennummer)}" onchange="updateRowField('${r.id}', 'brueckennummer', this.value)" class="table-input" placeholder="Kennzeichen...">
                         </td>
-                        <td class="py-2 px-2">
-                            <input type="number" value="${toNumber(r.nettoOhneMuell)}" onchange="updateWeight('${r.id}', 'nettoOhneMuell', this.value)" class="table-input num-input">
+                        <td class="py-1.5 px-2 align-top">
+                            <input type="number" step="1" value="${toNumber(r.nettoOhneMuell)}" onchange="updateRowField('${r.id}', 'nettoOhneMuell', this.value)" class="table-input num-input">
                         </td>
-                        <td class="py-2 px-2">
-                            <input type="number" value="${toNumber(r.muell)}" onchange="updateWeight('${r.id}', 'muell', this.value)" class="table-input num-input text-amber-700">
+                        <td class="py-1.5 px-2 align-top">
+                            <input type="number" step="1" value="${toNumber(r.muell)}" onchange="updateRowField('${r.id}', 'muell', this.value)" class="table-input num-input text-amber-700">
                         </td>
-                        <td class="py-2 px-2">
-                            <input type="number" value="${toNumber(r.nettoMitMuell)}" onchange="updateWeight('${r.id}', 'nettoMitMuell', this.value)" class="table-input num-input font-semibold text-blue-700">
+                        <td class="py-1.5 px-2 align-top">
+                            <input type="number" step="1" value="${toNumber(r.nettoMitMuell)}" onchange="updateRowField('${r.id}', 'nettoMitMuell', this.value)" class="table-input num-input font-semibold text-blue-700">
                         </td>
-                        <td class="py-2 px-3 text-center whitespace-nowrap">
-                            <button onclick="openPreview('${r.id}')" title="Scan anzeigen" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">👁</button>
-                            <button onclick="archiveSingleRecord('${r.id}')" title="In Archiv verschieben" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition">📥</button>
-                            <button onclick="deleteRecord('${r.id}')" title="Löschen" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">🗑</button>
+                        <td class="py-1.5 px-2 text-center whitespace-nowrap align-top">
+                            <button type="button" onclick="openPreview('${r.id}')" title="Scan anzeigen" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50">👁</button>
+                            <button type="button" onclick="archiveSingleRecord('${r.id}')" title="Archivieren" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50">📥</button>
+                            <button type="button" onclick="deleteRow('${r.id}')" title="Löschen" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">🗑</button>
                         </td>
                     </tr>
-                `).join("");
+                `;
+                }).join("");
             }
 
-            const sumNettoOhne = records.reduce((a, r) => a + toNumber(r.nettoOhneMuell), 0);
-            const sumMuell = records.reduce((a, r) => a + toNumber(r.muell), 0);
-            const sumNettoMit = records.reduce((a, r) => a + toNumber(r.nettoMitMuell), 0);
-
-            document.getElementById("sumNettoOhne").textContent = formatKg(sumNettoOhne);
-            document.getElementById("sumMuell").textContent = formatKg(sumMuell);
-            document.getElementById("sumNettoMit").textContent = formatKg(sumNettoMit);
+            if (dupBadge) {
+                if (duplicateCount > 0) {
+                    dupBadge.textContent = `⚠ ${duplicateCount} ${duplicateCount === 1 ? "Dublette" : "Dubletten"} erkannt`;
+                    dupBadge.classList.remove("hidden");
+                } else {
+                    dupBadge.classList.add("hidden");
+                }
+            }
             updateKPIs();
         }
 
-        function updateRecordField(id, field, value) {
+        function updateRowField(id, field, rawValue) {
             const rec = records.find(r => r.id === id);
             if (!rec) return;
-            rec[field] = field === "anlieferer" ? normalizeSupplierName(value) : value.trim();
-            renderTable();
-        }
-
-        function updateWeight(id, field, rawVal) {
-            const rec = records.find(r => r.id === id);
-            if (!rec) return;
-            const val = toNumber(rawVal);
-            if (field === "nettoOhneMuell") {
-                rec.nettoOhneMuell = val;
-                rec.nettoMitMuell = val + toNumber(rec.muell);
+            if (field === "anlieferer") {
+                rec.anlieferer = normalizeSupplierName(rawValue);
+            } else if (field === "nettoOhneMuell") {
+                rec.nettoOhneMuell = toNumber(rawValue);
+                rec.nettoMitMuell = rec.nettoOhneMuell + toNumber(rec.muell);
             } else if (field === "muell") {
-                rec.muell = val;
-                rec.nettoMitMuell = toNumber(rec.nettoOhneMuell) + val;
+                rec.muell = toNumber(rawValue);
+                rec.nettoMitMuell = toNumber(rec.nettoOhneMuell) + rec.muell;
             } else if (field === "nettoMitMuell") {
-                rec.nettoMitMuell = val;
-                rec.nettoOhneMuell = Math.max(0, val - toNumber(rec.muell));
+                rec.nettoMitMuell = toNumber(rawValue);
+                rec.nettoOhneMuell = Math.max(0, rec.nettoMitMuell - toNumber(rec.muell));
+            } else {
+                rec[field] = String(rawValue || "").trim();
             }
             renderTable();
         }
@@ -907,21 +668,21 @@
         function addEmptyRow() {
             records.push({
                 id: crypto.randomUUID(),
-                anlieferer: "Anlieferungen-Darmstadt",
+                anlieferer: "",
                 datum: new Date().toLocaleDateString("de-DE"),
                 destination: "Darmstadt",
                 brueckennummer: "",
                 nettoOhneMuell: 0,
                 muell: 0,
                 nettoMitMuell: 0,
-                info: "Manuell hinzugefügt",
+                info: "Manuell",
                 imageDataUrl: null,
-                sourceLabel: "Manueller Eintrag"
+                sourceLabel: "Manuelle Eingabe"
             });
             renderTable();
         }
 
-        function deleteRecord(id) {
+        function deleteRow(id) {
             records = records.filter(r => r.id !== id);
             renderTable();
         }
@@ -929,29 +690,31 @@
         function clearCurrentRecords() {
             records = [];
             renderTable();
-            showToast("Aktuelle Tabelle geleert.", "info");
+            updateStatus("Tabelle geleert.", "info", 0, "0 / 0 Seiten");
         }
 
-        // Archiv-Funktionen
         function loadArchiveFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_ARCHIVE_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed.map(r => ({
-                    ...r,
-                    anlieferer: normalizeSupplierName(r.anlieferer),
-                    destination: r.destination || "Darmstadt"
-                })) : [];
-            } catch (e) {
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
                 return [];
+            }
+        }
+
+        function abortOcrProcess() {
+            if (currentAbortController) {
+                currentAbortController.abort();
+                updateStatus("Auslesen wurde manuell abgebrochen.", "error", 0, "Abgebrochen");
             }
         }
 
         function saveArchiveToStorage() {
             try {
                 localStorage.setItem(STORAGE_ARCHIVE_KEY, JSON.stringify(archive));
-            } catch (e) {
-                showToast("Speicherlimit im Browser erreicht. Bitte JSON-Backup nutzen.", "error");
+            } catch (_) {
+                showToast("Browser-Speicher voll. Bitte JSON-Backup nutzen.", "error");
             }
         }
 
@@ -965,6 +728,10 @@
         function archiveSingleRecord(id) {
             const rec = records.find(r => r.id === id);
             if (!rec) return;
+            const dup = findDuplicateStatus(rec);
+            if (dup.isDuplicate) {
+                showToast(`Hinweis: Möglicher doppelter Wiegeschein (${dup.reasons.join(", ")}) wurde archiviert.`, "info");
+            }
             const { imageDataUrl, ...cleanRec } = rec;
             const entry = { ...cleanRec, archivedAt: new Date().toISOString() };
             archive = [entry, ...archive];
@@ -973,9 +740,11 @@
             renderTable();
             renderArchive();
             if (window.firebaseBridge?.isConnected()) {
-                window.firebaseBridge.upsertItems([entry]).catch(() => showToast("Firebase-Upload fehlgeschlagen.", "error"));
+                window.firebaseBridge.upsertItems([entry]).catch(() => showToast("Firebase-Sync fehlgeschlagen.", "error"));
             }
-            showToast("Eintrag ins Archiv verschoben.", "success");
+            if (!dup.isDuplicate) {
+                showToast("Eintrag ins Archiv verschoben.", "success");
+            }
         }
 
         function moveCurrentToArchive() {
@@ -983,20 +752,23 @@
                 showToast("Keine Einträge zum Archivieren vorhanden.", "error");
                 return;
             }
+            const dupCount = records.filter(r => findDuplicateStatus(r).isDuplicate).length;
             const now = new Date().toISOString();
-            const moved = records.map(({ imageDataUrl, ...cleanRec }) => ({
-                ...cleanRec,
-                archivedAt: now
-            }));
+            const moved = records.map(({ imageDataUrl, ...cleanRec }) => ({ ...cleanRec, archivedAt: now }));
             archive = [...moved, ...archive];
             records = [];
             saveArchiveToStorage();
             renderTable();
             renderArchive();
             if (window.firebaseBridge?.isConnected()) {
-                window.firebaseBridge.upsertItems(moved).catch(() => showToast("Firebase-Sync teilweise fehlgeschlagen.", "error"));
+                window.firebaseBridge.upsertItems(moved).catch(() => showToast("Firebase-Sync fehlgeschlagen.", "error"));
             }
-            showToast(`${moved.length} Wiegescheine ins Archiv übernommen.`, "success");
+            showToast(
+                dupCount > 0
+                    ? `${moved.length} Wiegescheine archiviert (davon ${dupCount} als Dublette markierte).`
+                    : `${moved.length} Wiegescheine ins Archiv übernommen.`,
+                dupCount > 0 ? "info" : "success"
+            );
         }
 
         function populateArchiveMonthFilter() {
@@ -1005,9 +777,7 @@
             const months = new Set();
             archive.forEach(r => {
                 const parts = String(r.datum || "").split(".");
-                if (parts.length === 3) {
-                    months.add(`${parts[1]}.${parts[2]}`);
-                }
+                if (parts.length === 3) months.add(`${parts[1]}.${parts[2]}`);
             });
             const sorted = Array.from(months).sort().reverse();
             select.innerHTML = `<option value="">Alle Monate</option>` + sorted.map(m => `<option value="${m}">${m}</option>`).join("");
@@ -1018,10 +788,10 @@
             const q = (document.getElementById("archiveSearch")?.value || "").trim().toLowerCase();
             const month = document.getElementById("archiveMonthFilter")?.value || "";
             return archive.filter(r => {
-                const matchesMonth = !month || String(r.datum || "").includes(`.${month}`);
-                const matchesQuery = !q || [r.anlieferer, r.datum, r.destination, r.brueckennummer]
+                const okMonth = !month || String(r.datum || "").includes(`.${month}`);
+                const okQuery = !q || [r.anlieferer, r.datum, r.destination, r.brueckennummer]
                     .some(v => String(v || "").toLowerCase().includes(q));
-                return matchesMonth && matchesQuery;
+                return okMonth && okQuery;
             });
         }
 
@@ -1042,7 +812,7 @@
                         <td class="py-2.5 px-3 text-right tabular-nums text-amber-700">${formatKg(r.muell)}</td>
                         <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-blue-700">${formatKg(r.nettoMitMuell)}</td>
                         <td class="py-2.5 px-3 text-center">
-                            <button onclick="deleteArchiveItem('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">🗑</button>
+                            <button type="button" onclick="deleteArchiveItem('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">🗑</button>
                         </td>
                     </tr>
                 `).join("");
@@ -1101,60 +871,41 @@
                     if (window.firebaseBridge?.isConnected()) {
                         window.firebaseBridge.replaceAll(archive, prevIds).catch(() => showToast("Firebase-Import fehlgeschlagen.", "error"));
                     }
-                    showToast("Archiv aus JSON wiederhergestellt.", "success");
-                } catch (e) {
-                    showToast("JSON-Datei konnte nicht geladen werden.", "error");
+                    showToast("Archiv wiederhergestellt.", "success");
+                } catch (_) {
+                    showToast("JSON-Datei ungültig.", "error");
                 }
             };
             reader.readAsText(file);
             event.target.value = "";
         }
 
-        // Export-Funktionen
+        // Export
         function getExportRows() {
             const src = activeTab === "current" ? records : getFilteredArchive();
-            const headers = [
-                "Anlieferer",
-                "Datum",
-                "Destination",
-                "Brückennummer",
-                "Netto ohne Müll in kg",
-                "Müll in kg",
-                "Netto mit Müll in kg"
-            ];
+            const headers = ["Anlieferer", "Datum", "Destination", "Brückennummer", "Netto ohne Müll in kg", "Müll in kg", "Netto mit Müll in kg"];
             const rows = src.map(r => [
-                normalizeSupplierName(r.anlieferer),
-                r.datum || "",
-                r.destination || "Darmstadt",
-                r.brueckennummer || "",
-                toNumber(r.nettoOhneMuell),
-                toNumber(r.muell),
-                toNumber(r.nettoMitMuell)
+                normalizeSupplierName(r.anlieferer), r.datum || "", r.destination || "Darmstadt",
+                r.brueckennummer || "", toNumber(r.nettoOhneMuell), toNumber(r.muell), toNumber(r.nettoMitMuell)
             ]);
             return { headers, rows };
         }
 
         function copyForExcel() {
             const { headers, rows } = getExportRows();
-            if (!rows.length) {
-                showToast("Keine Daten zum Kopieren vorhanden.", "error");
-                return;
-            }
-            const tsv = [headers.join("\t"), ...rows.map(r => r.join("\t"))].join("\n");
+            if (!rows.length) return showToast("Keine Daten zum Kopieren vorhanden.", "error");
             const ta = document.createElement("textarea");
-            ta.value = tsv;
+            ta.value = [headers.join("\t"), ...rows.map(r => r.join("\t"))].join("\n");
             document.body.appendChild(ta);
             ta.select();
             document.execCommand("copy");
             document.body.removeChild(ta);
-            showToast(`${rows.length} Zeilen für Excel kopiert (Strg+V).`, "success");
+            showToast(`${rows.length} Zeilen für Excel kopiert.`, "success");
         }
 
         function exportCSV() {
             const { headers, rows } = getExportRows();
-            const csv = [headers, ...rows]
-                .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";"))
-                .join("\n");
+            const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
             const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -1165,10 +916,7 @@
         }
 
         function exportXLSX() {
-            if (!window.XLSX) {
-                showToast("XLSX-Bibliothek nicht geladen.", "error");
-                return;
-            }
+            if (!window.XLSX) return showToast("XLSX nicht geladen.", "error");
             const { headers, rows } = getExportRows();
             const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
             const wb = XLSX.utils.book_new();
@@ -1176,7 +924,7 @@
             XLSX.writeFile(wb, `wiegescheine_darmstadt_${new Date().toISOString().slice(0, 10)}.xlsx`);
         }
 
-        // Splitscreen & Vorschau
+        // Splitscreen
         function toggleSplitView(forceState) {
             splitViewOpen = typeof forceState === "boolean" ? forceState : !splitViewOpen;
             const grid = document.getElementById("workspaceGrid");
@@ -1199,10 +947,8 @@
             previewZoom = 1;
             const img = document.getElementById("previewImage");
             const empty = document.getElementById("previewEmpty");
-            const label = document.getElementById("previewSourceLabel");
             document.getElementById("zoomLabel").textContent = "100%";
-            label.textContent = rec.sourceLabel || rec.info || "Wiegeschein";
-
+            document.getElementById("previewSourceLabel").textContent = rec.sourceLabel || rec.info || "Wiegeschein";
             if (rec.imageDataUrl) {
                 img.src = rec.imageDataUrl;
                 img.style.transform = "scale(1)";
@@ -1210,28 +956,20 @@
                 empty.classList.add("hidden");
             } else {
                 img.classList.add("hidden");
-                empty.textContent = `Kein Bild-Scan gespeichert (${rec.info || "Beispiel-Datensatz"}).`;
+                empty.textContent = "Kein Bild-Scan gespeichert (Beispiel-Datensatz).";
                 empty.classList.remove("hidden");
             }
         }
 
         function zoomPreview(delta) {
             previewZoom = Math.max(0.5, Math.min(2.5, previewZoom + delta));
-            const img = document.getElementById("previewImage");
-            img.style.transform = `scale(${previewZoom})`;
+            document.getElementById("previewImage").style.transform = `scale(${previewZoom})`;
             document.getElementById("zoomLabel").textContent = `${Math.round(previewZoom * 100)}%`;
         }
 
-        // API-Key & Modell Modal
-        function sanitizeApiKey(rawKey) {
-            return String(rawKey || "")
-                .replace(/^Bearer\s+/i, "")
-                .replace(/[\s"'`]+/g, "")
-                .trim();
-        }
-
-        function isLikelyValidGeminiApiKey(key) {
-            return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{20,})$/.test(key);
+        // API-Key Modal
+        function sanitizeApiKey(raw) {
+            return String(raw || "").replace(/^Bearer\s+/i, "").replace(/[\s"'`]+/g, "").trim();
         }
 
         function openApiKeyModal() {
@@ -1249,213 +987,167 @@
         }
 
         function saveApiKey() {
-            const val = sanitizeApiKey(document.getElementById("apiKeyInput").value);
+            const key = sanitizeApiKey(document.getElementById("apiKeyInput").value);
             const model = document.getElementById("modelSelect").value || "auto";
-            localStorage.setItem(STORAGE_API_KEY, val);
+            localStorage.setItem(STORAGE_API_KEY, key);
             localStorage.setItem(STORAGE_MODEL_KEY, model);
             resolvedModelCache = null;
             updateApiKeyBadge();
             closeApiKeyModal();
-            if (!val) {
-                showToast("API-Key entfernt.", "info");
-            } else if (!isLikelyValidGeminiApiKey(val)) {
-                showToast("Key gespeichert, sieht aber ungewöhnlich aus (bitte bei 400/401 prüfen).", "info");
-            } else {
-                showToast("API-Key & Modell gespeichert.", "success");
-            }
+            showToast(key ? "API-Key & Modell gespeichert." : "API-Key entfernt.", key ? "success" : "info");
         }
 
         function updateApiKeyBadge() {
-            const badge = document.getElementById("apiKeyBadge");
             const key = sanitizeApiKey(localStorage.getItem(STORAGE_API_KEY));
-            const valid = isLikelyValidGeminiApiKey(key);
-            badge.className = `ml-1 inline-block w-2 h-2 rounded-full ${valid ? "bg-emerald-500" : (key ? "bg-rose-500" : "bg-amber-400")}`;
+            const badge = document.getElementById("apiKeyBadge");
+            badge.className = `ml-1 inline-block w-2 h-2 rounded-full ${key ? "bg-emerald-500" : "bg-amber-400"}`;
         }
 
-        // PDF-Upload & Gemini OCR
+        // PDF-Upload & OCR
         const dropZone = document.getElementById("dropZone");
         const pdfInput = document.getElementById("pdfInput");
         dropZone.addEventListener("click", () => pdfInput.click());
-        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drop-active"); });
+        dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drop-active"); });
         dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drop-active"));
-        dropZone.addEventListener("drop", (e) => {
+        dropZone.addEventListener("drop", e => {
             e.preventDefault();
             dropZone.classList.remove("drop-active");
             if (e.dataTransfer.files?.length) handleFiles(e.dataTransfer.files);
         });
-        pdfInput.addEventListener("change", (e) => {
+        pdfInput.addEventListener("change", e => {
             if (e.target.files?.length) handleFiles(e.target.files);
             e.target.value = "";
         });
 
-        async function handleFiles(fileList) {
-            if (isProcessingFiles) {
-                showToast("Es läuft bereits ein PDF-Upload. Bitte kurz warten.", "info");
-                return;
+        async function openPdfDocument(arrayBuffer) {
+            if (!window.pdfjsLib) throw new Error("PDF.js nicht geladen.");
+            const useWorker = !workerDisabledForSession;
+            pdfjsLib.GlobalWorkerOptions.workerSrc = useWorker ? PDF_WORKER_URL : "";
+            try {
+                const task = pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: !useWorker });
+                return await withTimeout(task.promise, 30000, "PDF laden");
+            } catch (err) {
+                if (useWorker) {
+                    workerDisabledForSession = true;
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+                    const fallbackTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), disableWorker: true });
+                    return await withTimeout(fallbackTask.promise, 30000, "PDF laden (Fallback)");
+                }
+                throw err;
             }
+        }
 
+        async function handleFiles(fileList) {
+            if (isProcessingFiles) return showToast("Es läuft bereits ein Upload.", "info");
             const apiKey = sanitizeApiKey(localStorage.getItem(STORAGE_API_KEY));
             if (!apiKey) {
-                updateStatus("Kein Gemini API-Key hinterlegt. Bitte oben unter 'API-Key' eintragen oder Beispiel-Daten nutzen.", "error", 0, "0 / 0 Seiten");
                 openApiKeyModal();
-                return;
-            }
-            if (!isLikelyValidGeminiApiKey(apiKey)) {
-                updateStatus("Der gespeicherte API-Key ist ungültig (erwartet wird ein Google-AI-Key wie 'AIza...'). Bitte im API-Key-Dialog prüfen.", "error", 0, "Ungültiger Key");
-                openApiKeyModal();
-                return;
+                return showToast("Bitte zuerst einen Gemini API-Key hinterlegen.", "error");
             }
 
             const files = Array.from(fileList).filter(f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
-            if (!files.length) {
-                showToast("Bitte mindestens eine gültige PDF-Datei auswählen.", "error");
-                return;
-            }
-
-            if (!window.pdfjsLib) {
-                updateStatus("PDF.js konnte nicht geladen werden (Netzwerk/Adblocker prüfen).", "error", 0, "Fehler");
-                return;
-            }
+            if (!files.length) return showToast("Bitte gültige PDF-Dateien auswählen.", "error");
 
             isProcessingFiles = true;
-            dropZone.classList.add("pointer-events-none", "opacity-70");
+            currentAbortController = new AbortController();
+            const signal = currentAbortController.signal;
+            const cancelBtn = document.getElementById("cancelOcrBtn");
+            if (cancelBtn) cancelBtn.classList.remove("hidden");
 
-            let totalPages = 0;
-            const renderedPages = [];
+            const pages = [];
             let errorCount = 0;
 
             try {
-                for (let fIdx = 0; fIdx < files.length; fIdx++) {
-                    const file = files[fIdx];
-                    updateStatus(`Lade PDF ${fIdx + 1}/${files.length}: ${file.name}...`, "info", 5, "PDF wird geladen");
-
-                    let pdf;
+                for (const file of files) {
+                    if (signal.aborted) break;
+                    let pdf = null;
                     try {
-                        const buf = await withTimeout(file.arrayBuffer(), 20000, "PDF-Datei lesen");
-                        const loadingTask = pdfjsLib.getDocument({
-                            data: buf,
-                            stopAtErrors: false,
-                            disableAutoFetch: true,
-                            disableStream: true
-                        });
-                        pdf = await withTimeout(loadingTask.promise, 30000, "PDF-Struktur prüfen");
-                    } catch (pdfErr) {
-                        errorCount++;
-                        console.error("PDF-Ladefehler:", file.name, pdfErr);
-                        showToast(`PDF „${file.name}“ konnte nicht geöffnet werden.`, "error");
-                        continue;
-                    }
+                        updateStatus(`Lade ${file.name}...`, "info", 5, "PDF wird geladen");
+                        const arrayBuffer = await file.arrayBuffer();
+                        pdf = await openPdfDocument(arrayBuffer);
+                        const numPages = pdf.numPages || 0;
 
-                    totalPages += pdf.numPages;
-
-                    for (let p = 1; p <= pdf.numPages; p++) {
-                        updateStatus(
-                            `Rendere ${file.name} (Seite ${p}/${pdf.numPages})...`,
-                            "info",
-                            Math.min(40, (renderedPages.length / Math.max(1, totalPages)) * 40),
-                            `Seite ${p} / ${pdf.numPages}`
-                        );
-
-                        try {
-                            const page = await withTimeout(pdf.getPage(p), 20000, `Seite ${p} laden`);
-                            const viewport = page.getViewport({ scale: 1.5 });
+                        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                            if (signal.aborted) break;
+                            updateStatus(
+                                `Rendere ${file.name} (Seite ${pageNum}/${numPages})...`,
+                                "info",
+                                10 + (pageNum / Math.max(1, numPages)) * 20,
+                                `Seite ${pageNum} / ${numPages}`
+                            );
+                            const page = await pdf.getPage(pageNum);
+                            const viewport = page.getViewport({ scale: 2.0 });
                             const canvas = document.createElement("canvas");
                             canvas.width = Math.round(viewport.width);
                             canvas.height = Math.round(viewport.height);
                             const ctx = canvas.getContext("2d", { alpha: false });
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                             await withTimeout(
                                 page.render({ canvasContext: ctx, viewport }).promise,
-                                25000,
-                                `Seite ${p} rendern`
+                                20000,
+                                `Seite ${pageNum} rendern`
                             );
-
-                            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-                            canvas.width = 0;
-                            canvas.height = 0;
+                            const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+                            pages.push({ fileName: file.name, pageNum, numPages, dataUrl });
                             page.cleanup();
-
-                            renderedPages.push({
-                                fileName: file.name,
-                                pageNum: p,
-                                numPages: pdf.numPages,
-                                dataUrl
-                            });
-                        } catch (renderErr) {
-                            errorCount++;
-                            console.error(`Render-Fehler ${file.name} S.${p}:`, renderErr);
-                            records.push({
-                                id: crypto.randomUUID(),
-                                anlieferer: "Unbekannt",
-                                datum: "",
-                                destination: "Darmstadt",
-                                brueckennummer: "",
-                                nettoOhneMuell: 0,
-                                muell: 0,
-                                nettoMitMuell: 0,
-                                info: `Render-Fehler: ${renderErr.message || renderErr}`,
-                                imageDataUrl: null,
-                                sourceLabel: `${file.name} – Seite ${p}`
-                            });
-                            renderTable();
                         }
-                    }
-
-                    if (typeof pdf.destroy === "function") {
-                        await pdf.destroy().catch(() => {});
+                    } catch (fileErr) {
+                        if (!signal.aborted) {
+                            errorCount++;
+                            showToast(`PDF-Fehler (${file.name}): ${fileErr.message || fileErr}`, "error");
+                        }
+                    } finally {
+                        if (pdf) {
+                            try { await pdf.destroy(); } catch (_) {}
+                        }
                     }
                 }
 
-                if (!renderedPages.length) {
-                    updateStatus(
-                        errorCount ? "Keine PDF-Seite konnte gerendert werden (Details in Konsole)." : "Keine Seiten in den PDFs gefunden.",
-                        "error",
-                        0,
-                        "0 / 0 Seiten"
-                    );
+                if (!pages.length) {
+                    if (!signal.aborted) {
+                        updateStatus("Keine PDF-Seiten konnten gerendert werden.", "error", 0, "0 / 0 Seiten");
+                    }
                     return;
                 }
 
-                let successCount = 0;
-                for (let i = 0; i < renderedPages.length; i++) {
-                    const item = renderedPages[i];
-                    updateStatus(
-                        `Analysiere ${item.fileName} (Seite ${item.pageNum}/${item.numPages})...`,
-                        "info",
-                        40 + ((i + 0.5) / renderedPages.length) * 60,
-                        `${i + 1} / ${renderedPages.length} Seiten`
-                    );
-
+                let okCount = 0;
+                let lastErrorMessage = "";
+                for (let i = 0; i < pages.length; i++) {
+                    if (signal.aborted) break;
+                    const item = pages[i];
+                    updateStatus(`OCR ${item.fileName} (Seite ${item.pageNum}/${item.numPages})...`, "info", 30 + ((i + 1) / pages.length) * 70, `${i + 1} / ${pages.length} Seiten`);
                     try {
-                        const extracted = await withTimeout(
-                            extractReceiptWithGemini(apiKey, item.dataUrl),
-                            165000,
-                            "Gemini-OCR"
-                        );
-                        const supplierName = normalizeSupplierName(extracted.anlieferer);
+                        const extracted = await extractReceiptWithGemini(apiKey, item.dataUrl, signal);
                         const muell = toNumber(extracted.muell);
-                        const nettoMit = toNumber(extracted.nettoMitMuell || extracted.netto);
-                        const nettoOhne = extracted.nettoOhneMuell !== undefined
+                        const nettoMit = toNumber(extracted.nettoMitMuell);
+                        const nettoOhne = extracted.nettoOhneMuell !== undefined && extracted.nettoOhneMuell !== null
                             ? toNumber(extracted.nettoOhneMuell)
                             : Math.max(0, nettoMit - muell);
-
                         records.push({
                             id: crypto.randomUUID(),
-                            anlieferer: supplierName,
+                            anlieferer: normalizeSupplierName(extracted.anlieferer),
                             datum: extracted.datum || "",
                             destination: "Darmstadt",
                             brueckennummer: extracted.brueckennummer || "",
                             nettoOhneMuell: nettoOhne,
-                            muell: muell,
+                            muell,
                             nettoMitMuell: nettoMit || (nettoOhne + muell),
                             info: extracted.info || `${item.fileName} (S. ${item.pageNum})`,
                             imageDataUrl: item.dataUrl,
                             sourceLabel: `${item.fileName} – Seite ${item.pageNum}`
                         });
-                        successCount++;
-                    } catch (ocrErr) {
+                        const addedRec = records[records.length - 1];
+                        const dupCheck = findDuplicateStatus(addedRec);
+                        if (dupCheck.isDuplicate) {
+                            showToast(`Dublette erkannt (${addedRec.anlieferer}, ${addedRec.datum}): ${dupCheck.reasons.join(", ")}`, "info");
+                        }
+                        okCount++;
+                    } catch (err) {
+                        if (signal.aborted) break;
                         errorCount++;
-                        console.error(`OCR-Fehler ${item.fileName} S.${item.pageNum}:`, ocrErr);
+                        lastErrorMessage = err.message || String(err);
                         records.push({
                             id: crypto.randomUUID(),
                             anlieferer: "Unbekannt",
@@ -1465,273 +1157,297 @@
                             nettoOhneMuell: 0,
                             muell: 0,
                             nettoMitMuell: 0,
-                            info: `OCR-Fehler: ${ocrErr.message || ocrErr}`,
+                            info: `OCR-Fehler: ${lastErrorMessage}`,
                             imageDataUrl: item.dataUrl,
                             sourceLabel: `${item.fileName} – Seite ${item.pageNum}`
                         });
-                        if (/API-Key ungültig|INVALID_ARGUMENT/i.test(String(ocrErr.message || ""))) {
-                            updateStatus(`Fehler beim Auslesen: ${ocrErr.message}`, "error", 100, "Key prüfen");
-                            showToast("API-Key ungültig – restliche Seiten übersprungen.", "error");
-                            renderTable();
-                            break;
-                        }
                     }
-
                     renderTable();
                     await sleep(150);
                 }
 
-                if (successCount > 0 && errorCount === 0) {
-                    updateStatus(`${successCount} Wiegeschein-Seite(n) erfolgreich ausgelesen.`, "success", 100, `${successCount} / ${renderedPages.length} Seiten`);
-                    showToast(`${successCount} Wiegescheine erfasst.`, "success");
-                } else if (successCount > 0) {
-                    updateStatus(`${successCount} erfasst, ${errorCount} mit Fehler/Timeout (manuell prüfbar).`, "error", 100, `${successCount} OK / ${errorCount} Fehler`);
-                    showToast(`${successCount} erfasst, ${errorCount} fehlgeschlagen.`, "info");
-                } else {
-                    updateStatus(`Auslesen fehlgeschlagen (${errorCount} Fehler). Details in der Tabelle/Konsole.`, "error", 0, "Fehler");
-                    showToast("Fehler bei der PDF-Analyse.", "error");
+                if (!signal.aborted) {
+                    updateStatus(
+                        errorCount
+                            ? `${okCount} erfasst, ${errorCount} Fehler (${lastErrorMessage})`
+                            : `${okCount} Wiegescheine erfolgreich ausgelesen.`,
+                        errorCount ? "error" : "success",
+                        100,
+                        `${okCount} / ${pages.length} Seiten`
+                    );
                 }
-            } catch (err) {
-                console.error(err);
-                updateStatus(`Fehler beim Auslesen: ${err.message || err}`, "error", 0, "Fehler");
-                showToast("Fehler bei der PDF-Analyse.", "error");
             } finally {
                 isProcessingFiles = false;
-                dropZone.classList.remove("pointer-events-none", "opacity-70");
+                currentAbortController = null;
+                if (cancelBtn) cancelBtn.classList.add("hidden");
+            }
+        }
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 35000, parentSignal = null) {
+            const controller = new AbortController();
+            const onParentAbort = () => controller.abort();
+            if (parentSignal) {
+                if (parentSignal.aborted) controller.abort();
+                else parentSignal.addEventListener("abort", onParentAbort, { once: true });
+            }
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } catch (err) {
+                if (parentSignal?.aborted) throw new Error("Vorgang abgebrochen");
+                if (err?.name === "AbortError") throw new Error(`Zeitüberschreitung nach ${Math.round(timeoutMs / 1000)}s`);
+                throw err;
+            } finally {
+                clearTimeout(timer);
+                if (parentSignal) parentSignal.removeEventListener("abort", onParentAbort);
             }
         }
 
-        async function discoverAvailableModels(apiKey) {
+        async function resolveModels(apiKey, parentSignal = null) {
             if (resolvedModelCache) return resolvedModelCache;
-            const preferred = ["gemini-2.5-flash", "gemini-2.0-flash"];
+            const preferred = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                const res = await fetchWithTimeout(
+                    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+                    {},
+                    10000,
+                    parentSignal
+                );
                 if (res.ok) {
                     const data = await res.json();
-                    const supported = (data.models || [])
-                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+                    const names = (data.models || [])
+                        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
                         .map(m => String(m.name || "").replace(/^models\//, ""))
-                        .filter(name => {
-                            if (!name.includes("gemini") || !name.includes("flash")) return false;
-                            // Keine Spezial-/Audio-/TTS-/Live-/Image-Gen- oder Embedding-Modelle für Bild-OCR verwenden
-                            if (/tts|audio|live|embedding|imagen|veo|lyria|native-audio|image/i.test(name)) return false;
-                            return true;
-                        });
-                    const rank = (name) => {
-                        const idx = preferred.indexOf(name);
-                        if (idx !== -1) return idx;
-                        if (name.includes("2.5") && !name.includes("preview")) return 10;
-                        if (name.includes("2.0") && !name.includes("preview")) return 20;
-                        if (name.endsWith("-latest")) return 80;
-                        if (name.includes("preview")) return 95;
-                        return 50;
-                    };
-                    const ordered = [...supported].sort((a, b) => rank(a) - rank(b));
-                    if (ordered.length) {
-                        resolvedModelCache = ordered;
-                        return ordered;
+                        .filter(n => n.includes("gemini") && n.includes("flash") && !/tts|audio|live|embedding|imagen|veo|lyria|image|2\.0|2\.5-flash-lite/i.test(n));
+                    if (names.length) {
+                        resolvedModelCache = [...new Set([...preferred.filter(p => names.includes(p)), ...names])].slice(0, 4);
+                        return resolvedModelCache;
                     }
                 }
-            } catch (_) {
-                // Fallback auf statische Kandidatenliste
-            }
+            } catch (_) {}
             resolvedModelCache = preferred;
             return preferred;
         }
 
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
-
-        function parseRetryDelayMs(errBody) {
-            const match = String(errBody || "").match(/retry(?:In|\s+delay)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*s/i);
-            if (!match) return 0;
-            const sec = parseFloat(match[1]);
-            return Number.isFinite(sec) ? Math.min(30000, Math.max(1000, Math.round(sec * 1000))) : 0;
-        }
-
-        async function extractReceiptWithGemini(apiKey, dataUrl) {
+        async function extractReceiptWithGemini(apiKey, dataUrl, parentSignal = null) {
             const base64Data = dataUrl.split(",")[1];
-            const prompt = `Lies diesen deutschen Wiegeschein aus und gib NUR ein gültiges JSON-Objekt zurück:
-{
-  "anlieferer": "Name des Partners (bevorzugt aus dieser Liste: ${KNOWN_SUPPLIERS.join(", ")})",
-  "datum": "TT.MM.JJJJ",
-  "brueckennummer": "Kennzeichen/Brückennummer",
-  "nettoMitMuell": 0,
-  "muell": 0,
-  "nettoOhneMuell": 0,
-  "info": "Kurzinfo"
-}`;
+            const prompt = `Analysiere diesen gescannten deutschen Wiegeschein (Logistik / Textilverwertung Darmstadt) sehr sorgfältig.
+Extrahiere alle Felder exakt als JSON:
+- anlieferer: Lieferant / Spediteur / Auftraggeber / Kunde (oft oben oder im Adressfeld, z. B. "Alkordia - DA", "EAD - Darmstadt", "Alert - Augsburg", "Asenov - DA").
+- datum: Wiegedatum im Format TT.MM.JJJJ (z. B. 23.12.2026).
+- brueckennummer: Brückennummer, Wiegeschein-Nr., Container-Nr. oder Kfz-Kennzeichen (z. B. "814", "DA-QT-224").
+- nettoMitMuell: Gesamt-Nettogewicht in kg als reine Zahl (oft als "Netto", "Nettogewicht", "Gesamtgewicht" bezeichnet).
+- muell: Abzug / Müll / Störstoffe / Restmüll in kg als reine Zahl (falls kein Müll angegeben, 0).
+- nettoOhneMuell: Reines Nettogewicht ohne Müll in kg als reine Zahl (= nettoMitMuell - muell, falls nicht separat gedruckt).
+- info: Kurze Bemerkung / Materialart (z. B. "Alttextilien", "Schuhe").
 
+WICHTIG: Gib Gewichte immer in kg als Zahl ohne Tausenderpunkt zurück (z. B. 8420 statt "8.420 kg").`;
             const savedModel = localStorage.getItem(STORAGE_MODEL_KEY) || "auto";
-            const discovered = (await discoverAvailableModels(apiKey))
-                .filter(m => !/tts|audio|live|embedding|imagen|veo|lyria|native-audio|image/i.test(m));
-            const candidates = savedModel === "auto"
-                ? discovered
-                : [savedModel, ...discovered.filter(m => m !== savedModel)];
+            const discovered = await resolveModels(apiKey, parentSignal);
+            const candidates = (savedModel === "auto" ? discovered : [savedModel, ...discovered.filter(m => m !== savedModel)]).slice(0, 4);
 
             let lastError = null;
             for (const model of candidates) {
-                const maxAttempts = /preview/i.test(model) ? 1 : 2;
-                for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-                    updateStatus(
-                        `Analysiere mit ${model} (Versuch ${attempt}/${maxAttempts})...`,
-                        "info",
-                        undefined,
-                        model
-                    );
-                    const res = await fetchWithTimeout(
-                        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                        {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                contents: [{
-                                    parts: [
-                                        { text: prompt },
-                                        { inlineData: { mimeType: "image/jpeg", data: base64Data } }
-                                    ]
-                                }],
-                                generationConfig: { responseMimeType: "application/json" }
-                            })
-                        },
-                        75000,
-                        `Gemini-Request (${model})`
-                    );
-
-                    if (res.ok) {
-                        localStorage.setItem(STORAGE_MODEL_KEY, savedModel === "auto" ? "auto" : model);
-                        const json = await res.json();
-                        const text = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-                        return JSON.parse(text);
-                    }
-
-                    const errBody = await res.text().catch(() => "");
-                    if (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errBody)) {
-                        resolvedModelCache = null;
-                        throw new Error("API-Key ungültig (HTTP 400 INVALID_ARGUMENT). Bitte in Google AI Studio einen neuen Key erstellen und im API-Key-Dialog neu speichern.");
-                    }
-
-                    lastError = new Error(`Gemini API HTTP ${res.status} (${model})${errBody ? `: ${errBody.slice(0, 180)}` : ""}`);
-
-                    if (res.status === 429 || res.status === 503) {
-                        const retryMs = parseRetryDelayMs(errBody) || (attempt * 2000);
-                        if (attempt < maxAttempts) {
-                            updateStatus(`Vorübergehende Überlast/Limit (${res.status}) bei ${model} – Wiederholung in ${Math.round(retryMs / 1000)}s...`, "info", 0, "Retry");
-                            await sleep(retryMs);
-                            continue;
-                        }
-                        break;
-                    }
-
-                    if (res.status !== 404) {
-                        throw lastError;
-                    }
-                    break;
+                if (parentSignal?.aborted) throw new Error("Vorgang abgebrochen");
+                const res = await fetchWithTimeout(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64Data } }] }],
+                            generationConfig: {
+                                temperature: 0.1,
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        anlieferer: { type: "STRING" },
+                                        datum: { type: "STRING" },
+                                        brueckennummer: { type: "STRING" },
+                                        nettoMitMuell: { type: "NUMBER" },
+                                        muell: { type: "NUMBER" },
+                                        nettoOhneMuell: { type: "NUMBER" },
+                                        info: { type: "STRING" }
+                                    },
+                                    required: ["anlieferer", "datum", "brueckennummer", "nettoMitMuell", "muell", "nettoOhneMuell"]
+                                }
+                            }
+                        })
+                    },
+                    35000,
+                    parentSignal
+                );
+                if (res.ok) {
+                    const json = await withTimeout(res.json(), 10000, "Antwort lesen");
+                    const text = (json.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+                    return parseJsonLoose(text);
                 }
+                const errText = await res.text().catch(() => "");
+                let parsedErr = errText;
+                try {
+                    const errJson = JSON.parse(errText);
+                    parsedErr = errJson?.error?.message || errText;
+                } catch (_) {}
+                lastError = new Error(`HTTP ${res.status} (${model}): ${String(parsedErr).slice(0, 160)}`);
+                if (res.status !== 404 && res.status !== 429 && res.status !== 503) throw lastError;
             }
-
-            if (lastError && /HTTP 429/.test(lastError.message)) {
-                resolvedModelCache = null;
-                throw new Error(`${lastError.message} — Kontingent/Rate-Limit erreicht. Bitte Plan/Billing in Google AI Studio prüfen oder etwas warten.`);
-            }
-
-            throw lastError || new Error("Gemini API HTTP 404 (kein passendes Modell gefunden)");
+            throw lastError || new Error("Kein passendes Gemini-Modell verfügbar.");
         }
 
-        // Beispiel-Daten aus den beiden hochgeladenen PDFs laden
         function loadDemoData() {
             switchTab("current");
             records = [
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: "Alert - Augsburg",
-                    datum: "23.11.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "814",
-                    nettoOhneMuell: 8420,
-                    muell: 580,
-                    nettoMitMuell: 9000,
-                    info: "Scan 1 (S. 1) • Brutto 23.200 / Tara 14.200 / Netto 9.000 kg • Lkw MAFI • KW50",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 1"
-                },
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: "Alkordia - DA",
-                    datum: "23.12.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "DA-QT-224",
-                    nettoOhneMuell: 1220,
-                    muell: 50,
-                    nettoMitMuell: 1270,
-                    info: "Scan 1 (S. 2) • Brutto 3.780 / Tara 2.510 / Netto 1.270 kg",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 2"
-                },
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: "EAD - Darmstadt",
-                    datum: "23.12.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "DA-EA-619",
-                    nettoOhneMuell: 1110,
-                    muell: 0,
-                    nettoMitMuell: 1110,
-                    info: "Scan 1 (S. 3) • Brutto 2.700 / Tara 1.590 / Netto 1.110 kg",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 3"
-                },
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: normalizeSupplierName("ATLI-Asenov-Text"),
-                    datum: "23.12.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "HB-WA-201",
-                    nettoOhneMuell: 1120,
-                    muell: 110,
-                    nettoMitMuell: 1230,
-                    info: "Scan 1 (S. 4) • Brutto 3.820 / Tara 2.570 / Netto 1.230 kg",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180031 (002).pdf – Seite 4"
-                },
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: "Alkordia - DA",
-                    datum: "23.12.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "DA-QT-224",
-                    nettoOhneMuell: 770,
-                    muell: 60,
-                    nettoMitMuell: 830,
-                    info: "Scan 2 (S. 1) • Brutto 3.330 / Tara 2.500 / Netto 830 kg",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180137 (002).pdf – Seite 1"
-                },
-                {
-                    id: crypto.randomUUID(),
-                    anlieferer: "EAD - Darmstadt",
-                    datum: "23.12.2026",
-                    destination: "Darmstadt",
-                    brueckennummer: "DA-EA-619",
-                    nettoOhneMuell: 1030,
-                    muell: 0,
-                    nettoMitMuell: 1030,
-                    info: "Scan 2 (S. 2) • Brutto 3.790 / Tara 2.750 / Netto 1.030 kg",
-                    imageDataUrl: null,
-                    sourceLabel: "Scan_Logistik-DA_20261223_180137 (002).pdf – Seite 2"
-                }
+                { id: crypto.randomUUID(), anlieferer: "Alert - Augsburg", datum: "23.11.2026", destination: "Darmstadt", brueckennummer: "814", nettoOhneMuell: 8420, muell: 580, nettoMitMuell: 9000, info: "Beispiel Scan 1 S.1", imageDataUrl: null, sourceLabel: "Scan 1 – Seite 1" },
+                { id: crypto.randomUUID(), anlieferer: "Alkordia - DA", datum: "23.12.2026", destination: "Darmstadt", brueckennummer: "DA-QT-224", nettoOhneMuell: 1220, muell: 50, nettoMitMuell: 1270, info: "Beispiel Scan 1 S.2", imageDataUrl: null, sourceLabel: "Scan 1 – Seite 2" },
+                { id: crypto.randomUUID(), anlieferer: "EAD - Darmstadt", datum: "23.12.2026", destination: "Darmstadt", brueckennummer: "DA-EA-619", nettoOhneMuell: 1110, muell: 0, nettoMitMuell: 1110, info: "Beispiel Scan 1 S.3", imageDataUrl: null, sourceLabel: "Scan 1 – Seite 3" },
+                { id: crypto.randomUUID(), anlieferer: "Asenov - DA", datum: "23.12.2026", destination: "Darmstadt", brueckennummer: "HB-WA-201", nettoOhneMuell: 1120, muell: 110, nettoMitMuell: 1230, info: "Beispiel Scan 1 S.4", imageDataUrl: null, sourceLabel: "Scan 1 – Seite 4" },
+                { id: crypto.randomUUID(), anlieferer: "Alkordia - DA", datum: "23.12.2026", destination: "Darmstadt", brueckennummer: "DA-QT-224", nettoOhneMuell: 770, muell: 60, nettoMitMuell: 830, info: "Beispiel Scan 2 S.1", imageDataUrl: null, sourceLabel: "Scan 2 – Seite 1" },
+                { id: crypto.randomUUID(), anlieferer: "EAD - Darmstadt", datum: "23.12.2026", destination: "Darmstadt", brueckennummer: "DA-EA-619", nettoOhneMuell: 1030, muell: 0, nettoMitMuell: 1030, info: "Beispiel Scan 2 S.2", imageDataUrl: null, sourceLabel: "Scan 2 – Seite 2" }
             ];
             renderTable();
-            updateStatus("Beispiel-Daten aus deinen 2 gescannten PDFs geladen (6 Wiegescheine inkl. Netto mit Müll).", "success", 100, "6 / 6 Seiten");
-            showToast("6 Wiegescheine mit den Partner-Bezeichnungen geladen!", "success");
+            updateStatus("Beispiel-Daten geladen (6 Wiegescheine).", "success", 100, "6 / 6 Seiten");
+            showToast("Beispiel-Daten geladen.", "success");
         }
 
-        // Initialisierung
+        // Start
+        archive = loadArchiveFromStorage();
         populateSuppliersDatalist();
         updateApiKeyBadge();
         renderTable();
         renderArchive();
+    </script>
+
+    <!-- Optionaler Firebase-Sync (isoliertes ES-Modul) -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, writeBatch, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbUnsub = null;
+
+        function loadCfg() {
+            try {
+                const p = JSON.parse(localStorage.getItem(STORAGE_FIREBASE_CFG_KEY) || "{}");
+                return {
+                    apiKey: p.apiKey || "",
+                    projectId: p.projectId || "",
+                    authDomain: p.authDomain || (p.projectId ? `${p.projectId}.firebaseapp.com` : ""),
+                    collectionName: p.collectionName || "wiegescheine_darmstadt"
+                };
+            } catch (_) {
+                return { apiKey: "", projectId: "", authDomain: "", collectionName: "wiegescheine_darmstadt" };
+            }
+        }
+
+        function setFbUI(label, color) {
+            document.getElementById("firebaseBadge").className = `ml-1 inline-block w-2 h-2 rounded-full ${color}`;
+            document.getElementById("firebaseAuthState").textContent = label;
+            document.getElementById("archiveSyncStatus").textContent = fbUser
+                ? `Modus: Firebase Live-Sync (${fbUser.email || "angemeldet"})`
+                : "Modus: Lokal (Browser)";
+        }
+
+        function stopSync() {
+            if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+        }
+
+        function startSync() {
+            stopSync();
+            const cfg = loadCfg();
+            if (!fbDb || !fbUser || !cfg.projectId) return;
+            setFbUI("Live-Sync aktiv", "bg-emerald-500");
+            fbUnsub = onSnapshot(collection(fbDb, cfg.collectionName), snap => {
+                const rows = [];
+                snap.forEach(d => {
+                    const data = d.data() || {};
+                    rows.push({ ...data, id: data.id || d.id, anlieferer: normalizeSupplierName(data.anlieferer), destination: data.destination || "Darmstadt" });
+                });
+                rows.sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || "")));
+                setArchiveData(rows, { persistLocal: true });
+            }, () => {
+                setFbUI("Sync-Fehler", "bg-rose-500");
+                showToast("Firebase Live-Sync fehlgeschlagen.", "error");
+            });
+        }
+
+        function initFb() {
+            const cfg = loadCfg();
+            if (!cfg.apiKey || !cfg.projectId) return setFbUI("Nicht konfiguriert", "bg-slate-300");
+            try {
+                fbApp = getApps().length ? getApps()[0] : initializeApp({ apiKey: cfg.apiKey, projectId: cfg.projectId, authDomain: cfg.authDomain });
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+                onAuthStateChanged(fbAuth, user => {
+                    fbUser = user;
+                    if (user) startSync();
+                    else { stopSync(); setFbUI("Konfiguriert (abgemeldet)", "bg-amber-400"); }
+                });
+            } catch (_) {
+                setFbUI("Init-Fehler", "bg-rose-500");
+            }
+        }
+
+        window.openFirebaseModal = () => {
+            const cfg = loadCfg();
+            document.getElementById("fbApiKey").value = cfg.apiKey;
+            document.getElementById("fbProjectId").value = cfg.projectId;
+            document.getElementById("fbAuthDomain").value = cfg.authDomain;
+            document.getElementById("fbCollection").value = cfg.collectionName;
+            const m = document.getElementById("firebaseModal");
+            m.classList.remove("hidden"); m.classList.add("flex");
+        };
+        window.closeFirebaseModal = () => {
+            const m = document.getElementById("firebaseModal");
+            m.classList.add("hidden"); m.classList.remove("flex");
+        };
+        window.saveFirebaseConfig = () => {
+            const cfg = {
+                apiKey: document.getElementById("fbApiKey").value.trim(),
+                projectId: document.getElementById("fbProjectId").value.trim(),
+                authDomain: document.getElementById("fbAuthDomain").value.trim(),
+                collectionName: (document.getElementById("fbCollection").value || "wiegescheine_darmstadt").trim()
+            };
+            localStorage.setItem(STORAGE_FIREBASE_CFG_KEY, JSON.stringify(cfg));
+            stopSync(); fbApp = null; fbAuth = null; fbDb = null;
+            initFb();
+            showToast("Firebase-Konfiguration gespeichert.", "success");
+        };
+        window.signInFirebase = async () => {
+            window.saveFirebaseConfig();
+            if (!fbAuth) return;
+            const email = document.getElementById("fbEmail").value.trim();
+            const password = document.getElementById("fbPassword").value;
+            if (!email || !password) return showToast("Bitte E-Mail und Passwort eingeben.", "error");
+            try {
+                await signInWithEmailAndPassword(fbAuth, email, password);
+                window.closeFirebaseModal();
+                showToast("Bei Firebase angemeldet.", "success");
+            } catch (e) {
+                showToast(`Login fehlgeschlagen: ${e.message || e}`, "error");
+            }
+        };
+        window.signOutFirebase = async () => {
+            if (fbAuth) await signOut(fbAuth);
+            showToast("Von Firebase abgemeldet.", "info");
+        };
+        window.firebaseBridge = {
+            isConnected: () => Boolean(fbDb && fbUser),
+            upsertItems: async items => {
+                const cfg = loadCfg();
+                const batch = writeBatch(fbDb);
+                items.forEach(item => batch.set(doc(fbDb, cfg.collectionName, String(item.id)), { ...item, id: String(item.id) }, { merge: true }));
+                await batch.commit();
+            },
+            deleteItem: async id => deleteDoc(doc(fbDb, loadCfg().collectionName, String(id))),
+            replaceAll: async (items, prevIds = []) => {
+                const cfg = loadCfg();
+                const batch = writeBatch(fbDb);
+                prevIds.forEach(id => batch.delete(doc(fbDb, cfg.collectionName, String(id))));
+                items.forEach(item => batch.set(doc(fbDb, cfg.collectionName, String(item.id)), { ...item, id: String(item.id) }));
+                await batch.commit();
+            }
+        };
+        initFb();
     </script>
 </body>
 </html>
